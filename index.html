@@ -644,11 +644,52 @@ function noGameHTML(kind){
   return '<div class="empty"><div class="ball">&#127955;</div><p>No game on the board right now.</p>'+
     '<p class="sub">The '+(kind==="games"?"matchups":"lineup")+' show up here once the next night is on the schedule.</p></div>';
 }
+// Fixed-partners (two-team) lineup, built live from the games and current scores.
+function activeTeams(){ return (ACTIVE_DAY && ACTIVE_DAY.teams && ACTIVE_DAY.teams.length) ? ACTIVE_DAY.teams.map(function(t){return t.slice();}) : null; }
+function liveTeamRows(){
+  var teams=activeTeams(); if(!teams) return [];
+  var rows=teams.map(function(pair,i){ return {idx:i,label:"Team "+(i+1),members:pair.slice(),w:0,l:0,pf:0,pa:0,diff:0}; });
+  var byKey={}; rows.forEach(function(r){ byKey[r.members.slice().sort().join('|')]=r; });
+  SCHEDULE.forEach(function(rd){ var g=state[gid(rd.r,1)]; if(!isDone(g)) return;
+    var ra=byKey[(rd.courts[0][0]||[]).slice().sort().join('|')], rb=byKey[(rd.courts[0][1]||[]).slice().sort().join('|')];
+    if(!ra||!rb) return; var aw=g.a>g.b;
+    ra.pf+=g.a; ra.pa+=g.b; aw?ra.w++:ra.l++;
+    rb.pf+=g.b; rb.pa+=g.a; aw?rb.l++:rb.w++;
+  });
+  rows.forEach(function(r){r.diff=r.pf-r.pa;});
+  rows.sort(function(x,y){return y.w-x.w||y.diff-x.diff||y.pf-x.pf||x.idx-y.idx;});
+  return rows;
+}
+function renderFixedTeamStandings(){
+  var rows=liveTeamRows(), played=playedCount(), any=played>0, lead=rows[0], h="";
+  if(any && lead){
+    h+='<div class="champ"><div class="champ-crown">&#128081;</div>'+
+       '<span class="avs champ-avs">'+avatar(lead.members[0],54)+avatar(lead.members[1],54)+'</span>'+
+       '<div class="champ-info"><div class="champ-lead">Leading</div><div class="champ-name">'+esc(lead.members[0])+' + '+esc(lead.members[1])+'</div>'+
+       '<div class="champ-sub">'+lead.w+'-'+lead.l+(lead.diff?' · '+(lead.diff>0?'+':'')+lead.diff:'')+'</div></div>'+
+       '<div class="champ-w"><b>'+lead.w+'</b><small>W</small></div></div>';
+  } else {
+    h+='<div class="empty"><div class="ball">&#127955;</div><p>No games logged yet.</p><p class="sub">Tap in scores on the Games tab. The team board updates here for everyone.</p></div>';
+  }
+  h+='<div class="board"><div class="brow head"><span class="l">#</span><span class="l">Team</span><span>GP</span><span>W</span><span>L</span><span>Diff</span></div>';
+  rows.forEach(function(s,i){
+    var top=(i===0&&any)?" top":"";
+    h+='<div class="brow'+top+'"><span class="rk">'+(i+1)+'</span>'+
+       '<span class="pl"><span class="avs">'+avatar(s.members[0],32)+avatar(s.members[1],32)+'</span>'+
+       '<span class="nm"><span class="n1">'+esc(s.members[0])+' + '+esc(s.members[1])+'</span><span class="n2">'+esc(s.label)+'</span></span></span>'+
+       '<span class="st">'+(s.w+s.l)+'</span><span class="st w">'+s.w+'</span><span class="st">'+s.l+'</span>'+
+       '<span class="st '+(s.diff>0?"pos":s.diff<0?"neg":"")+'">'+(s.diff>0?"+":"")+s.diff+'</span></div>';
+  });
+  h+='</div>';
+  h+='<div class="rules"><p class="rtxt"><b style="color:var(--ink)">Format.</b> Fixed partners, best of '+TOTAL+'. The team that wins the most games takes the night, and each partner earns a full point.</p></div>';
+  return h;
+}
 function renderStandings(){
   if(!ACTIVE_DAY){ document.getElementById("view").innerHTML=noGameHTML("lineup"); return; }
   if(SESSION.state==="pending"){ document.getElementById("view").innerHTML=pendingHTML("lineup"); return; }
   if(SESSION.state==="finalizing"){ document.getElementById("view").innerHTML=finalizingHTML("lineup"); return; }
   if(isTeamRR()){ document.getElementById("view").innerHTML=renderTeamStandings(); return; }
+  if(activeTeams()){ document.getElementById("view").innerHTML=renderFixedTeamStandings(); return; }
   var rows=standings(), played=playedCount(), lead=rows[0], any=played>0, h="";
   if(any){
     h+='<div class="champ"><div class="champ-crown">&#128081;</div>'+avatar(lead.name,64)+
@@ -1217,7 +1258,7 @@ function monthStandings(mk){
   var agg={};
   (HISTORY||[]).forEach(function(s){ if(!s||(s.date||'').slice(0,7)!==mk) return;
     (s.standings||[]).forEach(function(r){ var a=agg[r.name]||(agg[r.name]={name:r.name,w:0,l:0,diff:0,sessions:0,nw:0}); a.w+=r.w||0; a.l+=r.l||0; a.diff+=r.diff||0; a.sessions++; });
-    var wn=(s.winners||[]), sh=wn.length?1/wn.length:0; wn.forEach(function(n){ if(agg[n]) agg[n].nw=Math.round((agg[n].nw+sh)*10)/10; });
+    var wn=(s.winners||[]), teamN=(s.teamWin||s.format==="teamrr"), sh=teamN?1:(wn.length?1/wn.length:0); wn.forEach(function(n){ if(agg[n]) agg[n].nw=Math.round((agg[n].nw+sh)*10)/10; });
   });
   var arr=Object.keys(agg).map(function(n){ var r=agg[n]; r.color=colorForName(n); return r; });
   arr.sort(function(x,y){ var gx=(x.w+x.l), gy=(y.w+y.l); var px=gx?x.w/gx:0, py=gy?y.w/gy:0; return (py-px)||(y.w-x.w)||(y.diff-x.diff)||x.name.localeCompare(y.name); });
@@ -1313,6 +1354,7 @@ function uploadNight(){
     if(!confirm("This night looks like it was already uploaded. Upload again anyway? (this will double-count it)")) return;
   }
   if(!confirm("Final check: save "+SESSION.label+" at "+SESSION.loc+" on "+fmtDate(SESSION.date)+" and clear the scoreboard for the next night?")) return;
+  var teamNight = isTeamRR() || !!(ACTIVE_DAY && ACTIVE_DAY.teams && ACTIVE_DAY.teams.length);
   var rows=standings(), winners=isTeamRR()?teamNightWinners(rows):sessionWinners(rows);
   var ftm=finalTeams(), tf=isTeamRR()?teamFinalTeams():null;
   var games=[]; SCHEDULE.forEach(function(rd){ var g=state[gid(rd.r,1)]; if(!isDone(g)) return;
@@ -1326,7 +1368,9 @@ function uploadNight(){
     standings:rows.map(function(r){return {name:r.name,w:r.w,l:r.l,diff:r.diff};}),
     games:games, ts:Date.now()};
   if(isTeamRR()) entry.format="teamrr";
-  var share=winners.length?1/winners.length:0;
+  if(teamNight) entry.teamWin=true;
+  // team nights credit each winning partner a full point; individual nights split a tie
+  var share=teamNight?1:(winners.length?1/winners.length:0);
   rows.forEach(function(r){
     var row=null,i; for(i=0;i<SEASON.length;i++){ if(SEASON[i].name===r.name){row=SEASON[i];break;} }
     if(!row){ row={name:r.name,color:(PLAYERS[r.name]&&PLAYERS[r.name].color)||"#8891a0",w:0,l:0,diff:0,sessions:0,nw:0}; SEASON.push(row); }
@@ -1526,8 +1570,9 @@ function pastBody(s){
   } else {
     h+='<div class="pnote">Game-by-game scores weren’t recorded for this night.</div>';
   }
-  if(s.format==="teamrr"){
-    var ord=teamPlacement(s);
+  if(s.format==="teamrr" || s.teamWin){
+    var ord=(s.format==="teamrr") ? teamPlacement(s)
+      : teamsFromGames(s.games).sort(function(x,y){return y.w-x.w||y.diff-x.diff||y.pf-x.pf;});
     if(ord.length){
       h+='<div class="pfin"><div class="pfin-h">Final standings</div>';
       ord.forEach(function(t,i){
