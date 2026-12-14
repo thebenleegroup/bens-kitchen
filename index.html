@@ -1706,7 +1706,7 @@ var WC_EVENT={
   fee:25,
   venmoUser:"benjamintwl"
 };
-var WC_SHEET=""; // Google Apps Script web-app /exec URL; set to mirror sign-ups into the sheet
+var WC_SHEET="https://script.google.com/macros/s/AKfycbyuOLnwFNMzeh5M34WKHlsMeXlAiT7ki6-ihcOwZMg0-v9ejNVAzFPW2RwO0OO6MTwv7Q/exec"; // mirror sign-ups into the Google Sheet
 var TREG={}, _tregJson="";
 function loadTReg(cb){ dbGetKey("treg").then(function(r){ TREG=r||{}; _tregJson=JSON.stringify(TREG); if(cb) cb(); }); }
 function tregList(){ var a=[]; for(var id in TREG){ var r=TREG[id]; if(!r) continue; r._id=id; a.push(r); } a.sort(function(x,y){return (x.ts||0)-(y.ts||0);}); return a; }
