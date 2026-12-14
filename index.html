@@ -302,6 +302,30 @@ body {
 .wcok .t{font-family:'Anton',Impact,sans-serif;font-size:24px;color:#eafcff}
 .wcok .venmo{display:inline-block;margin-top:14px;background:#3d95ce;color:#fff;border:0;border-radius:12px;padding:13px 22px;font-size:16px;font-weight:800;cursor:pointer;text-decoration:none}
 .wcnote{font-size:12px;color:var(--mut);margin-top:12px;line-height:1.5}
+.wcposter{width:100%;display:block;border-radius:16px;border:1px solid var(--line);margin-bottom:12px}
+.wcfeewrap{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 4px;flex-wrap:wrap}
+.wcfee{background:var(--cyan);color:#06222a;font-weight:800;padding:8px 18px;border-radius:999px;font-size:17px}
+.wcfeesub{color:var(--mut);font-size:13px}
+.wcfmt{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:16px;padding:14px 16px;margin:14px 2px}
+.wcfl{color:var(--ink);font-size:14px;margin-bottom:4px}
+.wcul{margin:6px 0 0;padding-left:18px;color:var(--mut);font-size:13px;line-height:1.7}
+.wcul b{color:var(--ink)}
+.wclineup{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 2px}
+.wctbl{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.wctbl th{background:var(--panel2);color:var(--cyan);font-size:10px;letter-spacing:.8px;text-transform:uppercase;text-align:left;padding:9px 10px;font-weight:800;white-space:nowrap}
+.wctbl td{padding:9px 10px;border-top:1px solid var(--line);font-size:13px;color:var(--ink)}
+.wctbl .wctm{color:var(--mut);font-weight:700;white-space:nowrap}
+.wcpl.empty{color:#3a4557}
+.wcpl .rk{color:var(--mut);font-size:12px}
+.pdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3a4557;margin-right:7px;vertical-align:middle}
+.pdot.on{background:var(--lime)}
+.wcmg{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.wcmg-h{display:flex;align-items:center;gap:8px}
+.wcmg-h .nm{font-weight:700;color:var(--ink);font-size:15px;flex:1;min-width:0}
+.wcmg .sub{font-size:12px;color:var(--mut);margin-top:4px;word-break:break-word}
+.wcmg-r{display:flex;gap:8px;margin-top:9px}
+.wcsel,.wcrank{background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--ink);font-size:13px;padding:8px 10px;box-sizing:border-box}
+.wcsel{flex:1;min-width:0}.wcrank{width:120px;flex:none}
 </style>
 </head>
 <body>
@@ -1682,6 +1706,7 @@ var WC_EVENT={
   fee:25,
   venmoUser:"benjamintwl"
 };
+var WC_SHEET=""; // Google Apps Script web-app /exec URL; set to mirror sign-ups into the sheet
 var TREG={}, _tregJson="";
 function loadTReg(cb){ dbGetKey("treg").then(function(r){ TREG=r||{}; _tregJson=JSON.stringify(TREG); if(cb) cb(); }); }
 function tregList(){ var a=[]; for(var id in TREG){ var r=TREG[id]; if(!r) continue; r._id=id; a.push(r); } a.sort(function(x,y){return (x.ts||0)-(y.ts||0);}); return a; }
@@ -1690,26 +1715,48 @@ function tregPatch(id,obj){ if(!DB) return Promise.resolve(false); return fetch(
 function tregDel(id){ if(!DB) return Promise.resolve(false); return fetch(DB+"/treg/"+id+".json",{method:"DELETE"}).then(function(r){return r.ok;}).catch(function(){return false;}); }
 function wcPromoHTML(){ return '<div class="wcpromo" data-act="tab" data-tab="winterclassic"><span class="sno">❄️</span><div><div class="wcp-t">WESTWOOD WINTER CLASSIC</div><div class="wcp-s">Mon Dec 21 · 6-9PM · Westwood Park · $25</div></div><span class="wcp-go">Register →</span></div>'; }
 function renderWCPromo(){ var el=document.getElementById("wcpromo"); if(el) el.innerHTML=(tab==="winterclassic")?"":wcPromoHTML(); }
+function wcFormatHTML(){ return '<div class="wcfmt"><div class="wcsec" style="margin-top:0">The format</div>'+
+  '<div class="wcfl"><b>Round robin + playoffs</b> · fixed partners · 4 courts</div>'+
+  '<ul class="wcul">'+
+  '<li>7 rounds of round robin &mdash; you play every other team once</li>'+
+  '<li>Then playoffs: <b>everyone advances</b>. Top half plays for the title, bottom half for the consolation cup</li>'+
+  '<li><b>~9 games guaranteed</b> per team &mdash; nobody sits out early</li>'+
+  '<li>Scoring: games to 11, side-out, win by 1, timed rounds</li>'+
+  '</ul></div>'; }
+function wcTeamsMap(){ var m={}; tregList().forEach(function(r){ var t=parseInt(r.team,10)||0; if(t>=1){ (m[t]=m[t]||[]).push(r); } }); return m; }
+function wcHiTeam(){ var m=wcTeamsMap(), hi=0; for(var k in m){ var n=parseInt(k,10); if(n>hi) hi=n; } return hi; }
+function wcPlayerCell(r){ if(!r) return '<td class="wcpl empty">&mdash;</td>'; var nm=esc(((r.first||"")+" "+(r.last||"")).trim()); var rk=esc(r.rank||r.dupr||""); var dot=r.paid?'<span class="pdot on"></span>':'<span class="pdot"></span>'; return '<td class="wcpl">'+dot+(nm||"&mdash;")+(rk?' <span class="rk">('+rk+')</span>':'')+'</td>'; }
+function renderLineup(){ var m=wcTeamsMap(), rows=Math.max(8,wcHiTeam()); var h='<div class="wclineup"><table class="wctbl"><thead><tr><th>Team</th><th>Player 1 (DUPR)</th><th>Player 2 (DUPR)</th></tr></thead><tbody>'; for(var i=1;i<=rows;i++){ var t=(m[i]||[]).slice().sort(function(a,b){return (a.ts||0)-(b.ts||0);}); h+='<tr><td class="wctm">Team '+i+'</td>'+wcPlayerCell(t[0])+wcPlayerCell(t[1])+'</tr>'; } h+='</tbody></table></div>'; return h; }
+function wcManageRow(r){
+  var nm=esc(((r.first||"")+" "+(r.last||"")).trim());
+  var hi=Math.max(8,wcHiTeam()); var opts='<option value="0">Team —</option>';
+  for(var i=1;i<=hi+1;i++){ opts+='<option value="'+i+'"'+((parseInt(r.team,10)===i)?' selected':'')+'>Team '+i+'</option>'; }
+  var ex=[]; if(r.dupr)ex.push("ID "+esc(r.dupr)); if(r.email)ex.push(esc(r.email)); if(r.phone)ex.push(esc(r.phone)); if(r.partner)ex.push("wants: "+esc(r.partner));
+  return '<div class="wcmg"><div class="wcmg-h"><div class="nm">'+(nm||"&mdash;")+'</div>'+
+    '<button class="wctog" data-act="wcTogglePaid" data-id="'+esc(r._id)+'">'+(r.paid?'Paid ✓':'Mark paid')+'</button>'+
+    '<button class="wcx" data-act="wcDelReg" data-id="'+esc(r._id)+'" aria-label="remove">&#215;</button></div>'+
+    (ex.length?'<div class="sub">'+ex.join(" · ")+'</div>':'')+
+    '<div class="wcmg-r"><select class="wcsel" data-act="wcSetTeam" data-id="'+esc(r._id)+'">'+opts+'</select>'+
+    '<input class="wcrank" data-id="'+esc(r._id)+'" placeholder="DUPR rank" value="'+esc(r.rank||"")+'"></div></div>';
+}
 function renderWC(){
   var E=WC_EVENT, list=tregList(), paid=list.filter(function(r){return r.paid;}).length;
-  var h='<div class="wchero"><div class="t">WESTWOOD<br>WINTER CLASSIC</div>'+
-    '<div class="d">'+esc(E.date)+' · '+esc(E.time)+'</div>'+
-    '<div class="meta">'+esc(E.div)+'<br>'+esc(E.venue)+' · '+esc(E.addr)+'</div>'+
-    '<div class="fee">$'+E.fee+' / person</div></div>';
+  var h='<img class="wcposter" src="wc-poster.jpg" alt="Westwood Winter Classic">';
+  h+='<div class="wcfeewrap"><span class="wcfee">$'+E.fee+' / person</span><span class="wcfeesub">Sign up below</span></div>';
+  h+=wcFormatHTML();
   h+='<div class="wcstat"><div class="c"><div class="n">'+list.length+'</div><div class="l">Registered</div></div>'+
      '<div class="c"><div class="n">'+paid+'</div><div class="l">Paid</div></div>'+
      '<div class="c"><div class="n">'+(list.length-paid)+'</div><div class="l">Unpaid</div></div></div>';
-  h+='<div class="wcsec">Players</div>';
-  if(!list.length){ h+='<div class="empty">No sign-ups yet. Be the first on the list below.</div>'; }
-  else { list.forEach(function(r){
-    var nm=esc(((r.first||"")+" "+(r.last||"")).trim());
-    var sub=(r.dupr?("DUPR "+esc(r.dupr)):"");
-    if(ORGANIZER){ var ex=[]; if(r.email)ex.push(esc(r.email)); if(r.phone)ex.push(esc(r.phone)); if(r.partner)ex.push("w/ "+esc(r.partner)); if(ex.length) sub+=(sub?" · ":"")+ex.join(" · "); }
-    h+='<div class="wcrow"><div><div class="nm">'+(nm||"&mdash;")+'</div>'+(sub?'<div class="sub">'+sub+'</div>':'')+'</div><div class="rt">';
-    h+='<span class="wcbadge '+(r.paid?'paid">PAID':'due">UNPAID')+'</span>';
-    if(ORGANIZER){ h+='<button class="wctog" data-act="wcTogglePaid" data-id="'+esc(r._id)+'">'+(r.paid?'Unpay':'Mark paid')+'</button><button class="wcx" data-act="wcDelReg" data-id="'+esc(r._id)+'" aria-label="remove">&#215;</button>'; }
-    h+='</div></div>';
-  }); }
+  h+='<div class="wcsec">Player Lineup</div>'+renderLineup();
+  var unplaced=list.filter(function(r){ return !(parseInt(r.team,10)>=1); });
+  if(ORGANIZER){
+    h+='<div class="wcsec">Manage sign-ups</div>';
+    if(!list.length){ h+='<div class="empty">No sign-ups yet.</div>'; }
+    list.forEach(function(r){ h+=wcManageRow(r); });
+  } else if(unplaced.length){
+    h+='<div class="wcsec">Just signed up</div>';
+    unplaced.forEach(function(r){ var nm=esc(((r.first||"")+" "+(r.last||"")).trim()); h+='<div class="wcrow"><div><div class="nm">'+(nm||"&mdash;")+'</div></div><div class="rt"><span class="wcbadge '+(r.paid?'paid">PAID':'due">PENDING')+'</span></div></div>'; });
+  }
   h+='<div class="wcsec">Sign up</div>';
   h+='<div class="wcform">'+
     '<div class="wcr2"><div><label>First name</label><input type="text" id="wc_first" autocomplete="given-name"></div><div><label>Last name</label><input type="text" id="wc_last" autocomplete="family-name"></div></div>'+
@@ -1732,8 +1779,8 @@ function wcRegister(){
   if(!dupr){ if(err)err.textContent="Enter your DUPR ID."; return; }
   if(!waiver){ if(err)err.textContent="Please accept the liability waiver."; return; }
   var id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  var obj={first:first,last:last,email:email,phone:phone,dupr:dupr,partner:partner,paid:false,ts:Date.now()};
-  TREG[id]=obj; _tregJson=JSON.stringify(TREG); tregPut(id,obj);
+  var obj={first:first,last:last,email:email,phone:phone,dupr:dupr,rank:"",partner:partner,paid:false,team:0,ts:Date.now()};
+  TREG[id]=obj; _tregJson=JSON.stringify(TREG); tregPut(id,obj); wcSyncSheet(id);
   wcShowThanks(first+" "+last);
 }
 function wcShowThanks(name){
@@ -1746,8 +1793,11 @@ function wcShowThanks(name){
     '<div style="margin-top:14px"><button class="wctog" data-act="tab" data-tab="winterclassic">Back to the list</button></div></div>';
   document.getElementById("view").innerHTML=h;
 }
-function wcTogglePaid(id){ var r=TREG[id]; if(!r) return; r.paid=!r.paid; _tregJson=JSON.stringify(TREG); tregPatch(id,{paid:r.paid}); if(tab==="winterclassic") renderWC(); }
-function wcDelReg(id){ if(!TREG[id]) return; if(!confirm("Remove this registration?")) return; delete TREG[id]; _tregJson=JSON.stringify(TREG); tregDel(id); if(tab==="winterclassic") renderWC(); }
+function wcSyncSheet(id,extra){ if(!WC_SHEET) return; var r=TREG[id]||{}; var rec={id:id,first:r.first,last:r.last,email:r.email,phone:r.phone,dupr:r.dupr,rank:r.rank||"",partner:r.partner,paid:!!r.paid,team:parseInt(r.team,10)||0,ts:r.ts}; if(extra){ for(var k in extra) rec[k]=extra[k]; } try{ fetch(WC_SHEET,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(rec)}); }catch(e){} }
+function wcTogglePaid(id){ var r=TREG[id]; if(!r) return; r.paid=!r.paid; _tregJson=JSON.stringify(TREG); tregPatch(id,{paid:r.paid}); wcSyncSheet(id); if(tab==="winterclassic") renderWC(); }
+function wcSetTeam(id,val){ var r=TREG[id]; if(!r) return; r.team=parseInt(val,10)||0; _tregJson=JSON.stringify(TREG); tregPatch(id,{team:r.team}); wcSyncSheet(id); if(tab==="winterclassic") renderWC(); }
+function wcSetRank(id,val){ var r=TREG[id]; if(!r) return; r.rank=(val||"").trim(); _tregJson=JSON.stringify(TREG); tregPatch(id,{rank:r.rank}); wcSyncSheet(id); if(tab==="winterclassic") renderWC(); }
+function wcDelReg(id){ if(!TREG[id]) return; if(!confirm("Remove this registration?")) return; wcSyncSheet(id,{deleted:true}); delete TREG[id]; _tregJson=JSON.stringify(TREG); tregDel(id); if(tab==="winterclassic") renderWC(); }
 document.addEventListener("click",function(e){
   var t=e.target.closest("[data-act]"); if(!t) return;
   var act=t.getAttribute("data-act");
@@ -1820,6 +1870,11 @@ document.addEventListener("click",function(e){
     if(!ORGANIZER) return;
     if(confirm("Clear all scores for everyone?")){ state={}; dbReset(); render(); updateCount(); }
   }
+});
+document.addEventListener("change",function(e){
+  var t=e.target; if(!t||!t.classList||!ORGANIZER) return;
+  if(t.classList.contains("wcsel")) wcSetTeam(t.getAttribute("data-id"), t.value);
+  else if(t.classList.contains("wcrank")) wcSetRank(t.getAttribute("data-id"), t.value);
 });
 document.addEventListener("input",function(e){
   var t=e.target; if(!t.classList||!t.classList.contains("snum")) return;
