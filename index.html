@@ -1707,6 +1707,7 @@ var WC_EVENT={
   venmoUser:"benjamintwl"
 };
 var WC_SHEET="https://script.google.com/macros/s/AKfycbyuOLnwFNMzeh5M34WKHlsMeXlAiT7ki6-ihcOwZMg0-v9ejNVAzFPW2RwO0OO6MTwv7Q/exec"; // mirror sign-ups into the Google Sheet
+var WC_THANKS=false; // true while the post-signup confirmation/Venmo screen is showing, so the poll won't overwrite it
 var TREG={}, _tregJson="";
 function loadTReg(cb){ dbGetKey("treg").then(function(r){ TREG=r||{}; _tregJson=JSON.stringify(TREG); if(cb) cb(); }); }
 function tregList(){ var a=[]; for(var id in TREG){ var r=TREG[id]; if(!r) continue; r._id=id; a.push(r); } a.sort(function(x,y){return (x.ts||0)-(y.ts||0);}); return a; }
@@ -1784,6 +1785,7 @@ function wcRegister(){
   wcShowThanks(first+" "+last);
 }
 function wcShowThanks(name){
+  WC_THANKS=true;
   var E=WC_EVENT;
   var url="https://venmo.com/"+E.venmoUser+"?txn=pay&amount="+E.fee+"&note="+encodeURIComponent("Winter Classic - "+name);
   var h='<div class="wcok"><div class="t">You’re on the list! 🎉</div>'+
@@ -1802,6 +1804,7 @@ document.addEventListener("click",function(e){
   var t=e.target.closest("[data-act]"); if(!t) return;
   var act=t.getAttribute("data-act");
   if(act==="tab"){
+    WC_THANKS=false;
     tab=t.getAttribute("data-tab"); render();
     if(tab==="season"||tab==="past"){ loadSeasonHistory(function(){ if(tab==="season") renderSeason(); else if(tab==="past") renderPast(); }); }
     if(tab==="schedule"){ loadSignups(function(){ if(tab==="schedule") renderSchedule(); }); }
@@ -1914,7 +1917,7 @@ function poll(){
       if(rt>lt){ state[id]=remote[id]; changed=true; } }
     if(changed){ if(tab==="games"){ for(var id in state) updateCard(id); refreshFinale(); updateUploadBtn(); } else if(tab==="standings"){ renderStandings(); } updateCount(); }
   });
-  if(tab==="winterclassic"){ dbGetKey("treg").then(function(r){ var j=JSON.stringify(r||{}); if(j===_tregJson) return; TREG=r||{}; _tregJson=j; if(tab==="winterclassic") renderWC(); }); }
+  if(tab==="winterclassic" && !WC_THANKS){ dbGetKey("treg").then(function(r){ var j=JSON.stringify(r||{}); if(j===_tregJson) return; TREG=r||{}; _tregJson=j; if(tab==="winterclassic" && !WC_THANKS) renderWC(); }); }
   if(tab==="schedule"||tab==="standings"||tab==="games"){
     dbGetKey("signups").then(function(s){ var j=JSON.stringify(s||{}); if(j===_signupsJson) return; SIGNUPS=s||{}; _signupsJson=j;
       if(tab==="schedule") renderSchedule();
