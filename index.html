@@ -326,6 +326,18 @@ body {
 .wcmg-r{display:flex;gap:8px;margin-top:9px}
 .wcsel,.wcrank{background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--ink);font-size:13px;padding:8px 10px;box-sizing:border-box}
 .wcsel{flex:1;min-width:0}.wcrank{width:120px;flex:none}
+.wcpl .pn{font-weight:600}
+.wcchips{display:inline-flex;gap:4px;margin-top:4px}
+.wcchip{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.4px;padding:2px 5px;border-radius:5px;background:var(--panel2);color:#55606f;border:1px solid var(--line)}
+.wcchip.on{background:rgba(198,244,50,.16);color:var(--lime);border-color:rgba(198,244,50,.4)}
+.wcleg{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin:0 2px 8px}
+.wcleg .wcchip{margin-left:4px}
+.wcleg-x{margin-left:6px;opacity:.75}
+.wcmatch{min-height:0;font-size:12.5px;line-height:1.4;margin-top:2px}
+.wcmatch .wcm-ok{color:var(--lime)}
+.wcmatch .wcm-warn{color:#f0c674}
+.wcmg-b{display:flex;gap:8px;margin-top:8px}
+.wcmg-b .wctog{flex:1;text-align:center}
 </style>
 </head>
 <body>
@@ -1708,6 +1720,7 @@ var WC_EVENT={
 };
 var WC_SHEET="https://script.google.com/macros/s/AKfycbyuOLnwFNMzeh5M34WKHlsMeXlAiT7ki6-ihcOwZMg0-v9ejNVAzFPW2RwO0OO6MTwv7Q/exec"; // mirror sign-ups into the Google Sheet
 var WC_THANKS=false; // true while the post-signup confirmation/Venmo screen is showing, so the poll won't overwrite it
+var WC_MATCH=null; // roster id matched to the name typed in the sign-up form (auto-fills DUPR)
 var TREG={}, _tregJson="";
 function loadTReg(cb){ dbGetKey("treg").then(function(r){ TREG=r||{}; _tregJson=JSON.stringify(TREG); if(cb) cb(); }); }
 function tregList(){ var a=[]; for(var id in TREG){ var r=TREG[id]; if(!r) continue; r._id=id; a.push(r); } a.sort(function(x,y){return (x.ts||0)-(y.ts||0);}); return a; }
@@ -1726,28 +1739,45 @@ function wcFormatHTML(){ return '<div class="wcfmt"><div class="wcsec" style="ma
   '</ul></div>'; }
 function wcTeamsMap(){ var m={}; tregList().forEach(function(r){ var t=parseInt(r.team,10)||0; if(t>=1){ (m[t]=m[t]||[]).push(r); } }); return m; }
 function wcHiTeam(){ var m=wcTeamsMap(), hi=0; for(var k in m){ var n=parseInt(k,10); if(n>hi) hi=n; } return hi; }
-function wcPlayerCell(r){ if(!r) return '<td class="wcpl empty">&mdash;</td>'; var nm=esc(((r.first||"")+" "+(r.last||"")).trim()); var rk=esc(r.rank||r.dupr||""); var dot=r.paid?'<span class="pdot on"></span>':'<span class="pdot"></span>'; return '<td class="wcpl">'+dot+(nm||"&mdash;")+(rk?' <span class="rk">('+rk+')</span>':'')+'</td>'; }
-function renderLineup(){ var m=wcTeamsMap(), rows=Math.max(8,wcHiTeam()); var h='<div class="wclineup"><table class="wctbl"><thead><tr><th>Team</th><th>Player 1 (DUPR)</th><th>Player 2 (DUPR)</th></tr></thead><tbody>'; for(var i=1;i<=rows;i++){ var t=(m[i]||[]).slice().sort(function(a,b){return (a.ts||0)-(b.ts||0);}); h+='<tr><td class="wctm">Team '+i+'</td>'+wcPlayerCell(t[0])+wcPlayerCell(t[1])+'</tr>'; } h+='</tbody></table></div>'; return h; }
+function wcChip(label,on){ return '<span class="wcchip'+(on?' on':'')+'">'+label+'</span>'; }
+function wcPlayerCell(r){
+  if(!r) return '<td class="wcpl empty">&mdash;</td>';
+  var nm=esc(((r.first||"")+" "+(r.last||"")).trim());
+  var rk=esc(r.rank||r.dupr||"");
+  var chips='<div class="wcchips">'+wcChip('REG',r.registered)+wcChip('WVR',r.waiver)+wcChip('PAID',r.paid)+'</div>';
+  return '<td class="wcpl"><div class="pn">'+(nm||"&mdash;")+(rk?' <span class="rk">('+rk+')</span>':'')+'</div>'+chips+'</td>';
+}
+function renderLineup(){
+  var m=wcTeamsMap(), rows=Math.max(8,wcHiTeam());
+  var h='<div class="wcleg"><span class="wcchip on">REG</span>registered<span class="wcchip on">WVR</span>waiver<span class="wcchip on">PAID</span>paid<span class="wcleg-x">dim = not yet</span></div>';
+  h+='<div class="wclineup"><table class="wctbl"><thead><tr><th>Team</th><th>Player 1 (DUPR)</th><th>Player 2 (DUPR)</th></tr></thead><tbody>';
+  for(var i=1;i<=rows;i++){ var t=(m[i]||[]).slice().sort(function(a,b){return (parseInt(a.slot,10)||9)-(parseInt(b.slot,10)||9) || (a.ts||0)-(b.ts||0);}); h+='<tr><td class="wctm">Team '+i+'</td>'+wcPlayerCell(t[0])+wcPlayerCell(t[1])+'</tr>'; }
+  h+='</tbody></table></div>'; return h;
+}
 function wcManageRow(r){
   var nm=esc(((r.first||"")+" "+(r.last||"")).trim());
   var hi=Math.max(8,wcHiTeam()); var opts='<option value="0">Team —</option>';
   for(var i=1;i<=hi+1;i++){ opts+='<option value="'+i+'"'+((parseInt(r.team,10)===i)?' selected':'')+'>Team '+i+'</option>'; }
   var ex=[]; if(r.dupr)ex.push("ID "+esc(r.dupr)); if(r.email)ex.push(esc(r.email)); if(r.phone)ex.push(esc(r.phone)); if(r.partner)ex.push("wants: "+esc(r.partner));
-  return '<div class="wcmg"><div class="wcmg-h"><div class="nm">'+(nm||"&mdash;")+'</div>'+
-    '<button class="wctog" data-act="wcTogglePaid" data-id="'+esc(r._id)+'">'+(r.paid?'Paid ✓':'Mark paid')+'</button>'+
+  var chips='<span class="wcchips">'+wcChip('REG',r.registered)+wcChip('WVR',r.waiver)+wcChip('PAID',r.paid)+'</span>';
+  return '<div class="wcmg"><div class="wcmg-h"><div class="nm">'+(nm||"&mdash;")+' '+chips+'</div>'+
     '<button class="wcx" data-act="wcDelReg" data-id="'+esc(r._id)+'" aria-label="remove">&#215;</button></div>'+
     (ex.length?'<div class="sub">'+ex.join(" · ")+'</div>':'')+
     '<div class="wcmg-r"><select class="wcsel" data-act="wcSetTeam" data-id="'+esc(r._id)+'">'+opts+'</select>'+
-    '<input class="wcrank" data-id="'+esc(r._id)+'" placeholder="DUPR rank" value="'+esc(r.rank||"")+'"></div></div>';
+    '<input class="wcrank" data-id="'+esc(r._id)+'" placeholder="DUPR rank" value="'+esc(r.rank||"")+'"></div>'+
+    '<div class="wcmg-b"><button class="wctog" data-act="wcToggleReg" data-id="'+esc(r._id)+'">'+(r.registered?'Registered ✓':'Mark registered')+'</button>'+
+    '<button class="wctog" data-act="wcTogglePaid" data-id="'+esc(r._id)+'">'+(r.paid?'Paid ✓':'Mark paid')+'</button></div></div>';
 }
+function wcToggleReg(id){ var r=TREG[id]; if(!r) return; var nv=!r.registered; r.registered=nv; r.waiver=nv; _tregJson=JSON.stringify(TREG); tregPatch(id,{registered:nv,waiver:nv}); wcSyncSheet(id); if(tab==="winterclassic") renderWC(); }
 function renderWC(){
   var E=WC_EVENT, list=tregList(), paid=list.filter(function(r){return r.paid;}).length;
   var h='<img class="wcposter" src="wc-poster.jpg" alt="Westwood Winter Classic">';
   h+='<div class="wcfeewrap"><span class="wcfee">$'+E.fee+' / person</span><span class="wcfeesub">Sign up below</span></div>';
   h+=wcFormatHTML();
-  h+='<div class="wcstat"><div class="c"><div class="n">'+list.length+'</div><div class="l">Registered</div></div>'+
-     '<div class="c"><div class="n">'+paid+'</div><div class="l">Paid</div></div>'+
-     '<div class="c"><div class="n">'+(list.length-paid)+'</div><div class="l">Unpaid</div></div></div>';
+  var regct=list.filter(function(r){return r.registered;}).length;
+  h+='<div class="wcstat"><div class="c"><div class="n">'+list.length+'</div><div class="l">Players</div></div>'+
+     '<div class="c"><div class="n">'+regct+'</div><div class="l">Registered</div></div>'+
+     '<div class="c"><div class="n">'+paid+'</div><div class="l">Paid</div></div></div>';
   h+='<div class="wcsec">Player Lineup</div>'+renderLineup();
   var unplaced=list.filter(function(r){ return !(parseInt(r.team,10)>=1); });
   if(ORGANIZER){
@@ -1761,14 +1791,29 @@ function renderWC(){
   h+='<div class="wcsec">Sign up</div>';
   h+='<div class="wcform">'+
     '<div class="wcr2"><div><label>First name</label><input type="text" id="wc_first" autocomplete="given-name"></div><div><label>Last name</label><input type="text" id="wc_last" autocomplete="family-name"></div></div>'+
+    '<div class="wcmatch" id="wc_match"></div>'+
     '<label>Email</label><input type="email" id="wc_email" autocomplete="email">'+
     '<label>Cell (for match texts)</label><input type="tel" id="wc_phone" autocomplete="tel">'+
-    '<div class="wcr2"><div><label>DUPR ID</label><input type="text" id="wc_dupr"></div><div><label>Partner (optional)</label><input type="text" id="wc_partner"></div></div>'+
+    '<div class="wcr2"><div><label>DUPR ID</label><input type="text" id="wc_dupr" placeholder="auto-fills by name"></div><div><label>Partner (optional)</label><input type="text" id="wc_partner"></div></div>'+
     '<div class="wcwaiver"><input type="checkbox" id="wc_waiver"><span>I understand pickleball carries a risk of injury. I agree to play at my own risk and will not hold the organizer or venue liable for any injury, loss, or damage.</span></div>'+
     '<div class="wcerr" id="wc_err"></div>'+
     '<button class="wcsubmit" data-act="wcRegister">Register &mdash; then Venmo $'+E.fee+'</button>'+
     '</div>';
   document.getElementById("view").innerHTML=h;
+}
+function wcNorm(s){ return (s||"").toLowerCase().replace(/\s+/g," ").trim(); }
+function wcFindByName(f,l){ var key=wcNorm(f+" "+l); for(var id in TREG){ var r=TREG[id]; if(wcNorm((r.first||"")+" "+(r.last||""))===key) return id; } return null; }
+function wcCheckName(){
+  var g=function(id){ var e=document.getElementById(id); return e?e.value.trim():""; };
+  var f=g("wc_first"), l=g("wc_last"), hint=document.getElementById("wc_match");
+  WC_MATCH=null; if(hint) hint.innerHTML="";
+  if(!f||!l) return;
+  var id=wcFindByName(f,l); if(!id) return;
+  WC_MATCH=id; var r=TREG[id];
+  var d=document.getElementById("wc_dupr"); if(d && r.dupr) d.value=r.dupr;
+  if(hint){ hint.innerHTML = r.registered
+    ? '<span class="wcm-warn">You’re already on the list — submitting again just updates your info.</span>'
+    : '<span class="wcm-ok">✓ Found you on the roster'+(r.rank?' · DUPR '+esc(r.rank):'')+'. Just add your email and sign the waiver.</span>'; }
 }
 function wcRegister(){
   var g=function(id){ var e=document.getElementById(id); return e?e.value.trim():""; };
@@ -1777,11 +1822,20 @@ function wcRegister(){
   var err=document.getElementById("wc_err");
   if(!first||!last){ if(err)err.textContent="Enter your first and last name."; return; }
   if(!email||email.indexOf("@")<1){ if(err)err.textContent="Enter a valid email."; return; }
-  if(!dupr){ if(err)err.textContent="Enter your DUPR ID."; return; }
+  var mid=WC_MATCH||wcFindByName(first,last);
+  if(!mid && !dupr){ if(err)err.textContent="Enter your DUPR ID (or check your name spelling)."; return; }
   if(!waiver){ if(err)err.textContent="Please accept the liability waiver."; return; }
-  var id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  var obj={first:first,last:last,email:email,phone:phone,dupr:dupr,rank:"",partner:partner,paid:false,team:0,ts:Date.now()};
-  TREG[id]=obj; _tregJson=JSON.stringify(TREG); tregPut(id,obj); wcSyncSheet(id);
+  if(mid && TREG[mid]){
+    var r=TREG[mid];
+    r.registered=true; r.waiver=true; r.email=email; r.phone=phone;
+    if(dupr) r.dupr=dupr; if(partner) r.partner=partner;
+    if(!r.first) r.first=first; if(!r.last) r.last=last;
+    _tregJson=JSON.stringify(TREG); tregPut(mid,r); wcSyncSheet(mid);
+  } else {
+    var id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    var obj={first:first,last:last,email:email,phone:phone,dupr:dupr,rank:"",partner:partner,paid:false,team:0,registered:true,waiver:true,ts:Date.now()};
+    TREG[id]=obj; _tregJson=JSON.stringify(TREG); tregPut(id,obj); wcSyncSheet(id);
+  }
   wcShowThanks(first+" "+last);
 }
 function wcShowThanks(name){
@@ -1812,6 +1866,7 @@ document.addEventListener("click",function(e){
   }
   else if(act==="wcRegister"){ wcRegister(); }
   else if(act==="wcTogglePaid"){ if(ORGANIZER) wcTogglePaid(t.getAttribute("data-id")); }
+  else if(act==="wcToggleReg"){ if(ORGANIZER) wcToggleReg(t.getAttribute("data-id")); }
   else if(act==="wcDelReg"){ if(ORGANIZER) wcDelReg(t.getAttribute("data-id")); }
   else if(act==="claim"){ openClaim(t.getAttribute("data-event"), t.getAttribute("data-team")); }
   else if(act==="claimNext"){ claimNext(); }
@@ -1880,6 +1935,7 @@ document.addEventListener("change",function(e){
   else if(t.classList.contains("wcrank")) wcSetRank(t.getAttribute("data-id"), t.value);
 });
 document.addEventListener("input",function(e){
+  var _t=e.target; if(_t&&_t.id&&(_t.id==="wc_first"||_t.id==="wc_last")){ wcCheckName(); }
   var t=e.target; if(!t.classList||!t.classList.contains("snum")) return;
   var id=t.getAttribute("data-id"), side=t.getAttribute("data-side");
   var v=t.value.replace(/[^0-9]/g,""); if(v.length>2) v=v.slice(0,2);
