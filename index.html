@@ -1853,9 +1853,10 @@ function wtRegister(){
   if(wtList().length>=WT_EVENT.cap){ if(err)err.textContent="All spots just filled up."; return; }
   var id="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   var o={name:name,email:email,cell:cell,paid:false,ts:Date.now()};
-  WTREG[id]=o; _wtregJson=JSON.stringify(WTREG); wtPut(id,o);
+  WTREG[id]=o; _wtregJson=JSON.stringify(WTREG); wtPut(id,o); wtSyncSheet(id);
   wtShowThanks(name);
 }
+function wtSyncSheet(id,extra){ if(!WC_SHEET) return; var r=WTREG[id]||{}; var rec={sheet:"ladder",id:id,name:r.name,email:r.email,cell:r.cell,paid:!!r.paid,ts:r.ts}; if(extra){ for(var k in extra) rec[k]=extra[k]; } try{ fetch(WC_SHEET,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(rec)}); }catch(e){} }
 function wtShowThanks(name){
   WT_THANKS=true;
   var h='<div class="wcok"><div class="t">You’re in! 🏓</div>'+
@@ -1864,8 +1865,8 @@ function wtShowThanks(name){
     '<div style="margin-top:14px"><button class="wctog" data-act="tab" data-tab="wt">Back to the list</button></div></div>';
   document.getElementById("view").innerHTML=h;
 }
-function wtTogglePaid(id){ var r=WTREG[id]; if(!r) return; r.paid=!r.paid; _wtregJson=JSON.stringify(WTREG); wtPatch(id,{paid:r.paid}); if(tab==="wt") renderWT(); }
-function wtDelReg(id){ if(!WTREG[id]) return; if(!confirm("Remove this team?")) return; delete WTREG[id]; _wtregJson=JSON.stringify(WTREG); wtDel(id); if(tab==="wt") renderWT(); }
+function wtTogglePaid(id){ var r=WTREG[id]; if(!r) return; r.paid=!r.paid; _wtregJson=JSON.stringify(WTREG); wtPatch(id,{paid:r.paid}); wtSyncSheet(id); if(tab==="wt") renderWT(); }
+function wtDelReg(id){ if(!WTREG[id]) return; if(!confirm("Remove this player?")) return; wtSyncSheet(id,{deleted:true}); delete WTREG[id]; _wtregJson=JSON.stringify(WTREG); wtDel(id); if(tab==="wt") renderWT(); }
 /* ===== Westwood Winter Classic ===== */
 var WC_EVENT={
   date:"Monday, December 21, 2026",

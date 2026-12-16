@@ -1,41 +1,64 @@
 /**
- * Westwood Winter Classic - sign-up capture
- * Writes every registration (and paid / team update) from the website into a
- * "Registrations" tab of your sheet.
+ * Ben's Kitchen - sign-up capture (Winter Classic + Tuesday Ladder)
+ * Writes every sign-up (and paid / team / remove update) from the website into
+ * your Google Sheet:
+ *   - Winter Classic  -> "Registrations" tab
+ *   - Tuesday Ladder   -> "Tuesday Ladder" tab
  *
- * SETUP
- * 1. In this editor, select all the default code and delete it.
+ * UPDATING (keeps the same /exec URL, no re-authorizing needed):
+ * 1. In the Apps Script editor, select all the old code and delete it.
  * 2. Paste ALL of this, then click Save (disk icon).
- * 3. Deploy  ->  New deployment  ->  (gear) Web app.
- * 4. Execute as: Me.   Who has access: Anyone.
- * 5. Deploy, then Authorize access and Allow.
- * 6. Copy the Web app URL (ends in /exec) and send it to Ben / Claude.
+ * 3. Deploy -> Manage deployments -> (pencil/Edit) -> Version: New version -> Deploy.
+ * 4. Done. The Web app URL stays the same.
  */
 
 var SHEET_ID = '1BiAUajM6m1yO4z8wRz5KcTSCrA1BKVMDmyp-FAyOXVM';
-var SHEET_NAME = 'Registrations';
-var HEADERS = ['Timestamp','Team','First','Last','Email','Cell','DUPR ID','DUPR Rank','Partner','Paid','id'];
 
-function sheet_() {
+var WC_NAME = 'Registrations';
+var WC_HEADERS = ['Timestamp','Team','First','Last','Email','Cell','DUPR ID','DUPR Rank','Partner','Paid','id'];
+
+var WT_NAME = 'Tuesday Ladder';
+var WT_HEADERS = ['Timestamp','Name','Email','Cell','Paid','id'];
+
+function sheet_(name, headers) {
   var ss = SpreadsheetApp.openById(SHEET_ID);
-  var sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh) sh = ss.insertSheet(SHEET_NAME);
-  if (sh.getLastRow() === 0) sh.appendRow(HEADERS);
+  var sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  if (sh.getLastRow() === 0) sh.appendRow(headers);
   return sh;
+}
+
+// Upsert a row keyed by the 'id' column. Returns a result object.
+function upsert_(sh, headers, id, deleted, row) {
+  var idCol = headers.indexOf('id') + 1;
+  var last = Math.max(sh.getLastRow(), 1);
+  var ids = sh.getRange(1, idCol, last, 1).getValues().map(function (r) { return String(r[0]); });
+  var r = ids.indexOf(String(id)); // 0 = header row
+  if (deleted) {
+    if (r > 0) sh.deleteRow(r + 1);
+    return { ok: true, deleted: true };
+  }
+  if (r > 0) sh.getRange(r + 1, 1, 1, row.length).setValues([row]);
+  else sh.appendRow(row);
+  return { ok: true };
 }
 
 function doPost(e) {
   try {
     var d = JSON.parse(e.postData.contents);
-    var sh = sheet_();
-    var idCol = HEADERS.indexOf('id') + 1;
-    var last = Math.max(sh.getLastRow(), 1);
-    var ids = sh.getRange(1, idCol, last, 1).getValues().map(function (r) { return String(r[0]); });
-    var r = ids.indexOf(String(d.id));          // 0 = header row
-    if (d.deleted) {
-      if (r > 0) sh.deleteRow(r + 1);
-      return json_({ ok: true, deleted: true });
+
+    if (d.sheet === 'ladder') {
+      var shL = sheet_(WT_NAME, WT_HEADERS);
+      var rowL = [
+        d.ts ? new Date(d.ts) : new Date(),
+        d.name || '', d.email || '', d.cell || '',
+        d.paid ? 'Yes' : 'No',
+        d.id || ''
+      ];
+      return json_(upsert_(shL, WT_HEADERS, d.id, d.deleted, rowL));
     }
+
+    var sh = sheet_(WC_NAME, WC_HEADERS);
     var row = [
       d.ts ? new Date(d.ts) : new Date(),
       d.team || '',
@@ -44,16 +67,14 @@ function doPost(e) {
       d.paid ? 'Yes' : 'No',
       d.id || ''
     ];
-    if (r > 0) sh.getRange(r + 1, 1, 1, row.length).setValues([row]);
-    else sh.appendRow(row);
-    return json_({ ok: true });
+    return json_(upsert_(sh, WC_HEADERS, d.id, d.deleted, row));
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   }
 }
 
 function doGet() {
-  return json_({ ok: true, msg: 'Winter Classic endpoint live' });
+  return json_({ ok: true, msg: "Ben's Kitchen endpoint live (Winter Classic + Tuesday Ladder)" });
 }
 
 function json_(o) {
