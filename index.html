@@ -1212,7 +1212,6 @@ function claimPairAdd(){
 function renderSchedule(){
   var Wk=SCHEDULE_WEEK, h='';
   h+=heroHTML();
-  h+=bannerHTML();
   if(ORGANIZER){ h+='<div style="margin-bottom:12px"><button class="m-btn" data-act="addGame" style="width:100%">&#43; Add a game</button></div>'; }
   var today=new Date(); today.setHours(0,0,0,0);
   var _dw=today.getDay(), _om=(_dw===0?6:_dw-1);
