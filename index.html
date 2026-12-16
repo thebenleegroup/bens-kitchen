@@ -260,6 +260,22 @@ body {
 .wkmore-s::before{content:"\25B8";color:var(--lime);font-size:12px;transition:transform .2s}
 .wkmore[open] .wkmore-s::before{transform:rotate(90deg)}
 .wkmore-b{padding:2px 12px 2px}
+/* ---- Fixed-partner team signup ---- */
+.tpwrap{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.tprow{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:46px}
+.tpn{font-weight:800;color:var(--mut);font-size:12px;letter-spacing:.5px;white-space:nowrap;width:56px;flex:none}
+.tpp{flex:1;min-width:0;display:flex;align-items:center;gap:9px}
+.tpp.vac{cursor:pointer}
+.tpnm{font-weight:700;color:var(--ink);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpnm.tpopen{color:var(--mut);font-weight:600;display:flex;flex-direction:column;line-height:1.2}
+.tpsub{font-size:11px;color:#6f8192;font-weight:500}
+.tpamp{color:var(--mut);font-weight:600}
+.tph{font-size:12px;color:var(--mut)}
+.tprt{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+.tpin{font-size:11px;font-weight:800;color:var(--lime);letter-spacing:.5px}
+.tpplus{width:28px;height:28px;flex:none;border:1px dashed var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--cyan);font-size:18px}
+.tpp.pend .tpnm{color:#d8c08a}
+.m-err{color:#ff8f8f;font-size:12px;min-height:14px;margin-top:8px;text-align:center}
 /* ---- Westwood Winter Classic ---- */
 .wctab{border:1px solid rgba(69,211,230,.5)!important;color:#bfeef6!important}
 .wctab.on{background:var(--cyan)!important;color:#06222a!important;border-color:var(--cyan)!important}
@@ -1130,6 +1146,64 @@ function teamrrRoster(dd){
   h+='</div>';
   return h;
 }
+// ---- Fixed-partner team signup: N team slots, each claimed by a pair ----
+function teampairRoster(dd){
+  var cap=dd.teamCap||8, byTeam={};
+  signupsFor(dd.id).forEach(function(s){ if(s.team>=1&&s.team<=cap && !byTeam[s.team]) byTeam[s.team]=s; });
+  var h='<div class="tpwrap">';
+  for(var n=1;n<=cap;n++){
+    var s=byTeam[n];
+    h+='<div class="tprow"><div class="tpn">Team '+n+'</div>';
+    if(s){
+      var nm=esc(s.name||s.handle||''), pn=esc(s.partner||'');
+      h+='<div class="tpp'+(s.pending?' pend':'')+'"><div class="tpnm">'+nm+(pn?' <span class="tpamp">&amp;</span> '+pn:'')+'</div>'+((s.handle&&hkey(s.handle)!==hkey(s.name))?'<div class="tph">'+esc(s.handle)+'</div>':'')+'</div>';
+      h+='<div class="tprt">'+(s.pending?'<span class="pendtag">Pending</span>':'<span class="tpin">IN</span>');
+      if(ORGANIZER){ if(s.pending) h+='<button class="pend-ok" data-act="confirmSignup" data-event="'+esc(dd.id)+'" data-sid="'+esc(s._id)+'" data-handle="'+esc(s.handle)+'" aria-label="confirm">&#10003;</button>'; h+='<button class="pend-x" data-act="unclaim" data-event="'+esc(dd.id)+'" data-sid="'+esc(s._id)+'" data-handle="'+esc(s.handle||s.name)+'" aria-label="remove">&#215;</button>'; }
+      h+='</div>';
+    } else {
+      h+='<div class="tpp vac" data-act="claimPair" data-event="'+esc(dd.id)+'" data-team="'+n+'"><span class="tpplus">+</span><div class="tpnm tpopen">Open<span class="tpsub">sign up with your partner</span></div></div>';
+    }
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+function claimPair(id, team){
+  var d=dayById(id); if(!d) return;
+  if(signupsFor(id).some(function(s){return s.team==team;})){ alert("That team spot was just taken. Pick another."); return; }
+  claimState={id:id, team:+team};
+  showModal(
+    '<div class="m-h">Sign up — Team '+team+'</div>'+
+    '<div class="m-sub">'+esc(d.day)+' · '+esc(d.name)+' · fixed partners</div>'+
+    '<label class="m-lab">Your name</label>'+
+    '<input id="cpName" class="m-in" type="text" autocapitalize="words" placeholder="Your name">'+
+    '<label class="m-lab" style="margin-top:12px">Your Instagram handle (optional)</label>'+
+    '<input id="cpHandle" class="m-in" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@yourhandle">'+
+    '<label class="m-lab" style="margin-top:12px">Your partner’s name</label>'+
+    '<input id="cpPartner" class="m-in" type="text" autocapitalize="words" placeholder="Partner’s name">'+
+    '<div class="m-step" style="margin-top:14px"><span class="m-num">$</span> Venmo <b>$6 each</b> to <b>@benjamintwl</b> to confirm your spot.</div>'+
+    '<button class="m-btn venmo" data-act="claimVenmo">Venmo @benjamintwl</button>'+
+    '<div class="m-err" id="cpErr"></div>'+
+    '<div class="m-row"><button class="m-btn ghost" data-act="claimCancel">Cancel</button><button class="m-btn" data-act="claimPairAdd">Add team</button></div>'
+  );
+  setTimeout(function(){ var i=document.getElementById("cpName"); if(i) i.focus(); },50);
+}
+function claimPairAdd(){
+  var ev=claimState.id, team=claimState.team; if(!ev||!team) return;
+  var g=function(id){var e=document.getElementById(id);return e?e.value.trim():"";};
+  var name=g("cpName"), handle=g("cpHandle"), partner=g("cpPartner"), err=document.getElementById("cpErr");
+  if(!name){ if(err)err.textContent="Enter your name."; return; }
+  if(!partner){ if(err)err.textContent="Enter your partner’s name."; return; }
+  var d=dayById(ev);
+  if(signupsFor(ev).some(function(s){return s.team==team;})){ closeModal(); alert("That team spot was just taken."); if(tab==="schedule") renderSchedule(); return; }
+  if(!DB){ alert("Can’t reach the server right now. Check your connection and try again."); return; }
+  if(handle){ handle="@"+handle.replace(/^@+/,""); }
+  var id=signupId(), obj={name:name, handle:handle||("@"+hkey(name)), partner:partner, team:+team, known:false, pending:true, ts:Date.now()};
+  var btn=document.querySelector('[data-act="claimPairAdd"]'); if(btn){btn.textContent="Saving…";btn.disabled=true;}
+  dbPutSignup(ev,id,obj).then(function(ok){
+    if(ok){ if(!SIGNUPS[ev])SIGNUPS[ev]={}; SIGNUPS[ev][id]=obj; _signupsJson=JSON.stringify(SIGNUPS); if(tab==="schedule") renderSchedule(); claimDone(d,obj.handle); }
+    else { if(btn){btn.textContent="Add team";btn.disabled=false;} alert("Couldn’t save your spot, likely a connection blip. Tap Add team to try again."); }
+  });
+}
 function renderSchedule(){
   var Wk=SCHEDULE_WEEK, h='';
   h+=heroHTML();
@@ -1152,6 +1226,10 @@ function renderSchedule(){
       open=Math.max(0,cap-inCount-heldPending);
       pill=inCount+"/"+cap+" IN"; pillFull=(open===0&&heldPending===0);
     }
+    if(dd.format==="teampair"){
+      var _tcap=dd.teamCap||8, _tby={}; signupsFor(dd.id).forEach(function(s){ if(s.team>=1&&s.team<=_tcap) _tby[s.team]=1; });
+      var _tin=Object.keys(_tby).length; pill=_tin+"/"+_tcap+" TEAMS"; pillFull=(_tin>=_tcap);
+    }
     card+='<div class="court" style="margin-bottom:12px"><div class="ctop"><span class="ctag" style="color:var(--lime)">'+esc(dd.day)+'</span>'+(ORGANIZER&&CUSTOM_DAYS[dd.id]?'<button class="pend-x" data-act="delGame" data-id="'+esc(dd.id)+'" aria-label="remove game">&#215;</button>':'')+'<span class="spill'+(pillFull?" full":"")+'">'+esc(pill)+'</span></div>';
     card+='<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 0 6px"><span class="disp" style="font-size:24px">'+esc(dd.name)+'</span><span class="cnote" style="white-space:nowrap">'+esc(dd.venue)+'</span></div>';
     if(dd.courts && dd.courts.length){ var _bkd=dd.booked||{}; var cs=dd.courts.filter(function(x){return x.c&&x.c.length;}).map(function(x){return x.h+" "+x.c.map(function(ct,ci){var by=(x.b&&x.b[ci])||_bkd[ct]||"";return ct+(by?" ("+by+")":"");}).join(" & ");}); if(cs.length) card+='<div class="srain" style="color:var(--cyan)">Courts '+esc(cs.join("  \u00b7  "))+'</div>'; }
@@ -1159,6 +1237,7 @@ function renderSchedule(){
     if(dd.format==="mixed"){ var _g=(dd.men||[]); card+='<div class="srain">Guys: '+(_g.length?esc(_g.join(" & ")):(ORGANIZER?"not set yet":"TBD"))+(ORGANIZER&&CUSTOM_DAYS[dd.id]?' <button class="m-btn" data-act="setGuys" data-id="'+esc(dd.id)+'" style="padding:2px 10px;font-size:12px;margin-left:6px">'+(_g.length?"Change":"Set")+'</button>':"")+'</div>'; }
     if(dd.note) card+='<div class="srain">'+esc(dd.note)+'</div>';
     if(dd.format==="teamrr"){ card+=teamrrRoster(dd); card+='</div>'; }
+    else if(dd.format==="teampair"){ card+=teampairRoster(dd); card+='</div>'; }
     else {
     card+='<div class="sgrid'+(dd.claim?' claim-grid':'')+'">';
     confirmed.forEach(function(p){
@@ -1869,6 +1948,8 @@ document.addEventListener("click",function(e){
   else if(act==="wcToggleReg"){ if(ORGANIZER) wcToggleReg(t.getAttribute("data-id")); }
   else if(act==="wcDelReg"){ if(ORGANIZER) wcDelReg(t.getAttribute("data-id")); }
   else if(act==="claim"){ openClaim(t.getAttribute("data-event"), t.getAttribute("data-team")); }
+  else if(act==="claimPair"){ claimPair(t.getAttribute("data-event"), t.getAttribute("data-team")); }
+  else if(act==="claimPairAdd"){ claimPairAdd(); }
   else if(act==="claimNext"){ claimNext(); }
   else if(act==="claimPick"){ claimPick(t.getAttribute("data-name"), t.getAttribute("data-handle")); }
   else if(act==="claimNewUser"){ claimNewUser(); }
