@@ -1180,8 +1180,7 @@ function claimPair(id, team){
     '<input id="cpHandle" class="m-in" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@yourhandle">'+
     '<label class="m-lab" style="margin-top:12px">Your partner’s name</label>'+
     '<input id="cpPartner" class="m-in" type="text" autocapitalize="words" placeholder="Partner’s name">'+
-    '<div class="m-step" style="margin-top:14px"><span class="m-num">$</span> Venmo <b>$6 each</b> to <b>@benjamintwl</b> to confirm your spot.</div>'+
-    '<button class="m-btn venmo" data-act="claimVenmo">Venmo @benjamintwl</button>'+
+    '<div class="m-note" style="margin-top:12px">Ben will text you the entry fee to lock in your team.</div>'+
     '<div class="m-err" id="cpErr"></div>'+
     '<div class="m-row"><button class="m-btn ghost" data-act="claimCancel">Cancel</button><button class="m-btn" data-act="claimPairAdd">Add team</button></div>'
   );
@@ -1382,9 +1381,11 @@ function claimAdd(){
 function claimDone(d,handle){
   showModal(
     '<div class="m-h">You’re on the list!</div>'+
-    '<div class="m-note"><b>'+esc(handle)+'</b> is pending for '+esc(d.day)+' · '+esc(d.name)+'. Your spot locks in once Ben confirms your Venmo.</div>'+
-    '<div class="m-step"><span class="m-num">!</span> Last step: Venmo <b>$6</b> to <b>@benjamintwl</b> now so Ben can lock you in.</div>'+
-    '<button class="m-btn venmo" data-act="claimVenmo">Venmo $6 to @benjamintwl</button>'+
+    '<div class="m-note"><b>'+esc(handle)+'</b> is pending for '+esc(d.day)+' · '+esc(d.name)+'. Your spot locks in once Ben confirms you.</div>'+
+    ((d&&d.format==="teampair")
+      ? '<div class="m-step"><span class="m-num">!</span> Ben will text you the entry fee to lock in your team.</div>'
+      : '<div class="m-step"><span class="m-num">!</span> Last step: Venmo <b>$6</b> to <b>@benjamintwl</b> now so Ben can lock you in.</div>'+
+        '<button class="m-btn venmo" data-act="claimVenmo">Venmo $6 to @benjamintwl</button>')+
     '<div class="m-row"><button class="m-btn ghost" data-act="claimCancel">Done</button></div>'
   );
 }
