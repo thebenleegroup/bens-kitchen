@@ -404,6 +404,8 @@ body {
 .tst td.tnm small{display:block;font-weight:500;color:var(--mut);font-size:11px}
 .tst td.diff{font-weight:800}
 .tst tr.cut td{border-top:2px solid var(--cyan)}
+.tst tr.po td{background:rgba(69,211,230,.10)}
+.tst tr.po td.rk{color:var(--cyan);box-shadow:inset 3px 0 0 var(--cyan)}
 .tst .pf{color:var(--mut)}
 .tzone{font-size:10px;letter-spacing:1px;color:var(--mut);text-transform:uppercase;font-weight:800;margin:4px 2px -4px}
 .tzone.champ{color:var(--cyan)}
@@ -2286,7 +2288,12 @@ function tourStandings(){
 }
 function tPoolComplete(){ var c=0; for(var id in WCTM){ if(id.charAt(0)==="p"&&WCTM[id]&&WCTM[id].st==="final") c++; } return c>=28; }
 function tourSeeds(){ if(WCTM._seeds && WCTM._seeds.length===TN) return WCTM._seeds.slice(); return tourStandings().map(function(r){return r.team;}); }
-function tLockSeeds(){ if(!ORGANIZER){ alert("Organizer only."); return; } var s=tourStandings().map(function(r){return r.team;}); WCTM._seeds=s; _wctmJson=JSON.stringify(WCTM); wctmPut("_seeds",s); renderTourney(); }
+function tLoadBrackets(){
+  var done=0; for(var id in WCTM){ if(id.charAt(0)==="p"&&WCTM[id]&&WCTM[id].st==="final") done++; }
+  if(done<28){ alert("Round robin isn't finished yet ("+done+"/28 games final). Finish all pool games first."); return; }
+  if(!ORGANIZER){ var code=prompt("Enter organizer code to load the bracket:"); if(code===null) return; if(code.trim()!==ORG_CODE){ alert("Incorrect code."); return; } setOrganizer(true); }
+  var s=tourStandings().map(function(r){return r.team;}); WCTM._seeds=s; _wctmJson=JSON.stringify(WCTM); wctmPut("_seeds",s); renderTourney();
+}
 function tWinner(id){ var m=WCTM[id]; if(!m||m.st!=="final"||!m.t1) return null; return m.s1>m.s2?m.t1:m.t2; }
 function tLoser(id){ var m=WCTM[id]; if(!m||m.st!=="final"||!m.t1) return null; return m.s1>m.s2?m.t2:m.t1; }
 function tResolve(side,seeds){ if(side.seed) return seeds[side.seed-1]||null; if(side.win) return tWinner(side.win); if(side.lose) return tLoser(side.lose); return null; }
@@ -2340,8 +2347,8 @@ function tStandingsHTML(){
   var S=tourStandings();
   h+='<table class="tst"><thead><tr><th></th><th class="l">Teams</th><th>W</th><th>L</th><th>Pt Diff</th></tr></thead><tbody>';
   S.forEach(function(r,i){
-    var cut=(i===4)?' cut':'', diff=(r.diff>0?'+':'')+r.diff;
-    h+='<tr class="'+cut+'"><td class="rk">'+(i+1)+'</td><td class="tnm2">'+esc(tourTeamName(r.team))+'</td>'+
+    var cls=(i<4?'po ':'')+(i===4?'cut':''), diff=(r.diff>0?'+':'')+r.diff;
+    h+='<tr class="'+cls.trim()+'"><td class="rk">'+(i+1)+'</td><td class="tnm2">'+esc(tourTeamName(r.team))+'</td>'+
        '<td>'+r.w+'</td><td>'+r.l+'</td><td class="diff">'+diff+'</td></tr>';
   });
   h+='</tbody></table>';
@@ -2379,13 +2386,16 @@ function tPoolHTML(){
   return h;
 }
 function tBracketHTML(){
-  var seeds=tourSeeds(), complete=tPoolComplete(), locked=!!(WCTM._seeds&&WCTM._seeds.length===TN), h='';
-  if(complete && !locked){ var s=tourStandings().map(function(r){return r.team;}); WCTM._seeds=s; _wctmJson=JSON.stringify(WCTM); wctmPut("_seeds",s); seeds=s; locked=true; }
+  var locked=!!(WCTM._seeds&&WCTM._seeds.length===TN), h='';
+  var done=0; for(var id in WCTM){ if(id.charAt(0)==="p"&&WCTM[id]&&WCTM[id].st==="final") done++; }
   if(!locked){
-    h+='<div class="tnote" style="margin:0 2px 12px">Matchups are seeded from the round robin standings. They lock in on their own once all pool games are final. Until then, this is the <b>projected</b> bracket.</div>';
-  } else {
-    h+='<div class="tnote" style="margin:0 2px 12px"><span class="vt">&#128274; Seeded from the final pool standings.</span>'+(ORGANIZER?' <button class="tbtn ghost sm" style="display:inline-block;width:auto;margin-left:8px;padding:5px 10px" data-act="tlockseeds">Re-seed</button>':'')+'</div>';
+    var ready=done>=28;
+    h='<div class="tempty" style="margin-bottom:16px">&#127942; <b style="font-size:16px">Playoff Bracket</b><br><br>The bracket stays hidden until every round robin game is final.<br><br><span class="'+(ready?'vt':'')+'" style="font-weight:800">'+done+' / 28 pool games done'+(ready?' &middot; ready to load':'')+'</span></div>';
+    h+='<button class="tbtn" data-act="tloadbrackets">Load brackets (organizer)</button>';
+    return h;
   }
+  var seeds=tourSeeds();
+  h+='<div class="tnote" style="margin:0 2px 12px"><span class="vt">&#128274; Seeded from the final pool standings.</span>'+(ORGANIZER?' <button class="tbtn ghost sm" style="display:inline-block;width:auto;margin-left:8px;padding:5px 10px" data-act="tloadbrackets">Re-seed</button>':'')+'</div>';
   var champ=tWinner("b_cf");
   if(champ) h+='<div class="tchamp-box"><div class="l">&#127942; Champion</div><div class="n">'+esc(tourTeamName(champ))+'</div></div>';
   var champDefs={sf:[{id:"b_csf1",a:{seed:1},b:{seed:4},label:"Semifinal",court:"1A"},{id:"b_csf2",a:{seed:2},b:{seed:3},label:"Semifinal",court:"1C"}],fin:{id:"b_cf",a:{win:"b_csf1"},b:{win:"b_csf2"},label:"Championship",court:"1A"},thd:{id:"b_c3",a:{lose:"b_csf1"},b:{lose:"b_csf2"},label:"3rd place",court:"1C"}};
@@ -2422,7 +2432,7 @@ document.addEventListener("click",function(e){
   else if(act==="tsubmit"){ tSubmit(t.getAttribute("data-m"), parseInt(t.getAttribute("data-t1"),10), parseInt(t.getAttribute("data-t2"),10)); }
   else if(act==="tconfirm"){ tConfirm(t.getAttribute("data-m")); }
   else if(act==="treopen"){ tReopen(t.getAttribute("data-m")); }
-  else if(act==="tlockseeds"){ tLockSeeds(); }
+  else if(act==="tloadbrackets"){ tLoadBrackets(); }
   else if(act==="wtRegister"){ wtRegister(); }
   else if(act==="wtTogglePaid"){ if(ORGANIZER) wtTogglePaid(t.getAttribute("data-id")); }
   else if(act==="wtDelReg"){ if(ORGANIZER) wtDelReg(t.getAttribute("data-id")); }
