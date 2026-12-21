@@ -26,7 +26,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ben's Kitchen">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html,body { margin:0; }
@@ -461,25 +461,32 @@ body {
 .tbpick:focus{border-color:var(--cyan);outline:none}
 .tbnote{font-size:10.5px;color:var(--mut);margin-top:5px;line-height:1.35}
 .tb3{margin-top:4px}
-/* Pool: horizontal round columns (swipe left-right) */
-.trounds{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 12px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+/* Pool + bracket cards (reference styling, our colors) */
+.tourwrap{font-family:'Poppins',system-ui,-apple-system,sans-serif}
+.tourwrap .tround{font-family:'Poppins',sans-serif;font-weight:700;color:#cfd6de;text-transform:none;letter-spacing:0;font-size:15px}
+.tourwrap .tround:after{display:none}
+.trounds{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 14px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
 .trounds::-webkit-scrollbar{height:6px}.trounds::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
-.trcol{flex:0 0 auto;width:clamp(230px,80vw,290px);scroll-snap-align:start}
-.trcol .tround{margin:2px 2px 10px}
-.pcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;cursor:pointer}
-.pcard:active{border-color:var(--cyan)}
-.pc-top{display:flex;align-items:center;justify-content:space-between;padding-right:9px}
-.pc-crt{font-size:10px;font-weight:800;color:#06222a;background:var(--cyan);border-radius:0 0 8px 0;padding:3px 11px}
-.pc-st{font-size:9px;font-weight:800;letter-spacing:.5px}
-.pc-st.open{color:var(--mut)}.pc-st.pend{color:#f0c674}.pc-st.final{color:var(--cyan)}
-.pc-team{display:flex;align-items:center;gap:8px;padding:9px 11px}
-.pc-team+.pc-team{border-top:1px solid var(--line)}
-.pc-team.win{background:rgba(69,211,230,.12)}
-.pc-nm{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.3;color:var(--ink)}
-.pc-nm span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-team.win .pc-nm{color:#eafcff;font-weight:800}
-.pc-sc{font-family:'Anton',Impact,sans-serif;font-size:24px;color:var(--mut);flex:none;width:30px;text-align:center}
-.pc-team.win .pc-sc{color:var(--cyan)}
+.trcol{flex:0 0 auto;width:clamp(240px,82vw,300px);scroll-snap-align:start}
+.trcol .tround{margin:2px 2px 12px}
+.pcard{background:#0e1626;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden;cursor:pointer}
+.pcard:active{transform:scale(.995)}
+.pcard.tbd{opacity:.6;cursor:default}
+.pc-tabrow{display:flex;align-items:center;justify-content:space-between}
+.pc-tab{display:inline-block;background:#123b45;color:#8fe9f6;font-size:11px;font-weight:600;padding:5px 13px;border-radius:0 0 12px 0}
+.pc-pend{font-size:9px;font-weight:800;letter-spacing:.5px;color:#f0c674;padding-right:12px}
+.pc-row{display:flex;align-items:stretch;min-height:54px}
+.pc-row+.pc-row{border-top:1px solid rgba(255,255,255,.06)}
+.pc-seed{width:42px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--mut);background:rgba(0,0,0,.22)}
+.pc-nm{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:7px 11px;font-size:15px;font-weight:600;line-height:1.25;color:#e7edf3}
+.pc-nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-nm.mut{color:var(--mut);font-weight:500}
+.pc-sc{width:50px;flex:none;display:flex;align-items:center;justify-content:center;font-family:'Anton',Impact,sans-serif;font-size:25px;color:var(--mut)}
+.pc-row.c-teal{background:#15545f}.pc-row.c-teal .pc-seed{background:#0f3d46;color:#bdeef6}.pc-row.c-teal .pc-nm{color:#eafcff;font-weight:700}.pc-row.c-teal .pc-sc{color:#8fe9f6}
+.pc-row.c-gold{background:#b8911f}.pc-row.c-gold .pc-seed{background:#9c7a15;color:#fff6d8}.pc-row.c-gold .pc-nm{color:#1a1403;font-weight:800}.pc-row.c-gold .pc-sc{color:#241a00}
+.pc-row.c-silver{background:#9aa0a8}.pc-row.c-silver .pc-seed{background:#848a92;color:#fff}.pc-row.c-silver .pc-nm{color:#15181c;font-weight:700}.pc-row.c-silver .pc-sc{color:#15181c}
+.pc-row.c-bronze{background:#a9641d}.pc-row.c-bronze .pc-seed{background:#8c5114;color:#ffe6cc}.pc-row.c-bronze .pc-nm{color:#1c0f03;font-weight:800}.pc-row.c-bronze .pc-sc{color:#1c0f03}
+.tbhead{font-size:14px;font-weight:700;color:#cfd6de;text-align:center;margin:0 0 12px}
 .tmodal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--cyan)}
 </style>
 </head>
@@ -2147,7 +2154,7 @@ function tOpenScore(id,t1,t2,court){
   tScoreOpen=id; tScoreCtx={id:id,t1:t1,t2:t2,court:court};
   var m=WCTM[id]||null, st=(m&&m.st)||"open";
   var title=st==="final"?"Match result":st==="pend"?"Confirm score":"Enter score";
-  var html='<div class="tmodal-h"><span>'+title+'</span><button class="wcx" data-act="tclose" aria-label="close">&#215;</button></div>'+tMatchCard(id,t1,t2,{court:court});
+  var html='<div class="tourwrap"><div class="tmodal-h"><span>'+title+'</span><button class="wcx" data-act="tclose" aria-label="close">&#215;</button></div>'+tMatchCard(id,t1,t2,{court:court})+'</div>';
   showModal(html);
 }
 function tAfterChange(id){
@@ -2276,46 +2283,32 @@ function tWinner(id){ var m=WCTM[id]; if(!m||m.st!=="final"||!m.t1) return null;
 function tLoser(id){ var m=WCTM[id]; if(!m||m.st!=="final"||!m.t1) return null; return m.s1>m.s2?m.t2:m.t1; }
 function tResolve(side,seeds){ if(side.seed) return seeds[side.seed-1]||null; if(side.win) return tWinner(side.win); if(side.lose) return tLoser(side.lose); return null; }
 function tSideLabel(side){ if(side.seed) return "Seed "+side.seed; if(side.win) return "Winner of "+({b_csf1:"SF1",b_csf2:"SF2",b_nsf1:"cons SF1",b_nsf2:"cons SF2"})[side.win]; if(side.lose) return "Loser of "+({b_csf1:"SF1",b_csf2:"SF2",b_nsf1:"cons SF1",b_nsf2:"cons SF2"})[side.lose]; return "TBD"; }
+function tSeedOf(team){ var s=tourSeeds(), i=s.indexOf(team); return i>=0?(i+1):team; }
 function tBracketBox(def,seeds){
-  var id=def.id, t1=tResolve(def.a,seeds), t2=tResolve(def.b,seeds), e=eid(id);
+  var id=def.id, t1=tResolve(def.a,seeds), t2=tResolve(def.b,seeds);
   var m=WCTM[id]||null, st=(m&&m.st)||"open";
-  var head='<div class="tbx-h">'+(def.court?'<span class="tbx-c">'+def.court+'</span>':'')+'<span class="tbx-l">'+esc(def.label)+'</span></div>';
-  var nm=function(n,sd){ return '<span class="tbnm">'+(sd?'<i class="tbs">'+sd+'</i>':'')+esc(n?tourTeamShort(n):"")+'</span>'; };
+  var tab='<div class="pc-tabrow"><div class="pc-tab">'+(def.court?esc(def.court):esc(def.label))+'</div>'+(st==="pend"?'<span class="pc-pend">NEEDS OK</span>':'')+'</div>';
   if(!t1||!t2){
-    return '<div class="tbx tbd">'+head+
-      '<div class="tbt">'+(t1?nm(t1):'<span class="tbnm mut">'+esc(tSideLabel(def.a))+'</span>')+'</div>'+
-      '<div class="tbt">'+(t2?nm(t2):'<span class="tbnm mut">'+esc(tSideLabel(def.b))+'</span>')+'</div></div>';
+    return '<div class="pcard tbd">'+tab+
+      '<div class="pc-row"><div class="pc-seed">'+(def.a.seed||'&ndash;')+'</div><div class="pc-nm mut"><span>'+esc(t1?tourTeamShort(t1):tSideLabel(def.a))+'</span></div><div class="pc-sc">&ndash;</div></div>'+
+      '<div class="pc-row"><div class="pc-seed">'+(def.b.seed||'&ndash;')+'</div><div class="pc-nm mut"><span>'+esc(t2?tourTeamShort(t2):tSideLabel(def.b))+'</span></div><div class="pc-sc">&ndash;</div></div></div>';
   }
-  var sA=def.a.seed||null, sB=def.b.seed||null;
-  if(st==="open"){
-    return '<div class="tbx">'+head+
-      '<div class="tbt">'+nm(t1,sA)+'<input class="tbsc" id="tsc_'+e+'_a" inputmode="numeric" maxlength="2"></div>'+
-      '<div class="tbt">'+nm(t2,sB)+'<input class="tbsc" id="tsc_'+e+'_b" inputmode="numeric" maxlength="2"></div>'+
-      '<select class="tbpick" id="tsel_'+e+'">'+tPlayerOpts([t1,t2])+'</select>'+
-      '<button class="tbtn sm" data-act="tsubmit" data-m="'+esc(id)+'" data-t1="'+t1+'" data-t2="'+t2+'">Submit</button>'+
-      '<div class="terr" id="terr_'+e+'"></div></div>';
-  }
-  var w1=m.s1>m.s2, w2=m.s2>m.s1;
-  var box='<div class="tbx '+st+'">'+head+
-    '<div class="tbt'+(w1?' win':'')+'">'+nm(t1,sA)+'<b class="tbv">'+m.s1+'</b></div>'+
-    '<div class="tbt'+(w2?' win':'')+'">'+nm(t2,sB)+'<b class="tbv">'+m.s2+'</b></div>';
-  if(st==="pend"){
-    var other=(m.sbt===t1)?t2:t1;
-    box+='<div class="tbnote">By '+esc(m.sb||"")+'. '+esc(tourTeamShort(other))+' confirms:</div>'+
-      '<select class="tbpick" id="tval_'+e+'">'+tPlayerOpts([other])+'</select>'+
-      '<div class="trow2"><button class="tbtn sm" data-act="tconfirm" data-m="'+esc(id)+'">Confirm</button>'+
-      '<button class="tbtn ghost sm" data-act="treopen" data-m="'+esc(id)+'">Redo</button></div>'+
-      '<div class="terr" id="terr_'+e+'"></div>';
-  } else {
-    box+='<div class="tbnote"><span class="vt">&#10003;</span> '+esc(m.vb||"")+'</div>'+(ORGANIZER?'<button class="tbtn ghost sm" data-act="treopen" data-m="'+esc(id)+'">Reopen</button>':'');
-  }
-  return box+'</div>';
+  var s1=m?m.s1:null, s2=m?m.s2:null, fin=(st==="final");
+  var w1=fin&&s1>s2, w2=fin&&s2>s1;
+  var colWin=(id==="b_cf")?"c-gold":(id==="b_c3")?"c-bronze":"c-teal";
+  var colLose=(id==="b_cf")?"c-silver":"";
+  var row=function(n,seed,sc,win,lose){
+    var cls=win?colWin:(lose&&colLose?colLose:"");
+    return '<div class="pc-row '+cls+'"><div class="pc-seed">'+seed+'</div><div class="pc-nm">'+tTwoLines(n)+'</div><div class="pc-sc">'+(sc==null?'&ndash;':sc)+'</div></div>';
+  };
+  return '<div class="pcard" data-act="topen" data-m="'+esc(id)+'" data-t1="'+t1+'" data-t2="'+t2+'" data-court="'+esc(def.court||"")+'">'+tab+
+    row(t1,def.a.seed||tSeedOf(t1),s1,w1,fin&&!w1)+row(t2,def.b.seed||tSeedOf(t2),s2,w2,fin&&!w2)+'</div>';
 }
 function tBracketBlock(defs,seeds){
-  return '<div class="tbr"><div class="tbcol">'+tBracketBox(defs.sf[0],seeds)+tBracketBox(defs.sf[1],seeds)+'</div>'+
+  return '<div class="tbr"><div class="tbcol"><div class="tbhead">Semifinals</div>'+tBracketBox(defs.sf[0],seeds)+tBracketBox(defs.sf[1],seeds)+'</div>'+
     '<div class="tbconn"><span class="up"></span><span class="dn"></span><span class="stub"></span></div>'+
-    '<div class="tbcol mid">'+tBracketBox(defs.fin,seeds)+'</div></div>'+
-    '<div class="tb3">'+tBracketBox(defs.thd,seeds)+'</div>';
+    '<div class="tbcol mid"><div class="tbhead">'+esc(defs.fin.label)+'</div>'+tBracketBox(defs.fin,seeds)+'</div></div>'+
+    '<div class="tbhead" style="margin:10px 2px 8px">'+esc(defs.thd.label)+'</div><div class="tb3">'+tBracketBox(defs.thd,seeds)+'</div>';
 }
 function tPodiumHTML(){
   var g=tWinner("b_cf"), s=tLoser("b_cf"), b=tWinner("b_c3");
@@ -2345,18 +2338,14 @@ function tStandingsHTML(){
   }
   return h;
 }
+function tTwoLines(n){ var ps=tourTeamPlayers(n); if(!ps.length) ps=[{name:"Team "+n}]; return ps.map(function(p){return '<span>'+esc(p.name)+'</span>';}).join(""); }
 function tPoolCard(id,t1,t2,court){
   var m=WCTM[id]||null, st=(m&&m.st)||"open";
-  var s1=m?m.s1:null, s2=m?m.s2:null;
-  var w1=(st!=="open"&&s1>s2), w2=(st!=="open"&&s2>s1);
-  var stTag=st==="final"?'<span class="pc-st final">&#10003; FINAL</span>':st==="pend"?'<span class="pc-st pend">NEEDS OK</span>':'<span class="pc-st open">TAP TO SCORE</span>';
-  var team=function(n,sc,win){
-    var ps=tourTeamPlayers(n); if(!ps.length) ps=[{name:"Team "+n}];
-    var nm=ps.map(function(p){return '<span>'+esc(p.name)+'</span>';}).join("");
-    return '<div class="pc-team'+(win?' win':'')+'"><div class="pc-nm">'+nm+'</div><div class="pc-sc">'+(sc==null?'&ndash;':sc)+'</div></div>';
-  };
-  return '<div class="pcard" data-act="topen" data-m="'+esc(id)+'" data-t1="'+t1+'" data-t2="'+t2+'" data-court="'+court+'">'+
-    '<div class="pc-top"><span class="pc-crt">'+court+'</span>'+stTag+'</div>'+team(t1,s1,w1)+team(t2,s2,w2)+'</div>';
+  var s1=m?m.s1:null, s2=m?m.s2:null, fin=(st==="final");
+  var w1=fin&&s1>s2, w2=fin&&s2>s1;
+  var pend=st==="pend"?'<span class="pc-pend">NEEDS OK</span>':'';
+  var row=function(n,sc,win){ return '<div class="pc-row'+(win?' c-teal':'')+'"><div class="pc-seed">'+n+'</div><div class="pc-nm">'+tTwoLines(n)+'</div><div class="pc-sc">'+(sc==null?'&ndash;':sc)+'</div></div>'; };
+  return '<div class="pcard" data-act="topen" data-m="'+esc(id)+'" data-t1="'+t1+'" data-t2="'+t2+'" data-court="'+esc(court)+'"><div class="pc-tabrow"><div class="pc-tab">'+esc(court)+'</div>'+pend+'</div>'+row(t1,s1,w1)+row(t2,s2,w2)+'</div>';
 }
 function tPoolHTML(){
   var R=tourSchedule(), h='', done=0;
@@ -2364,8 +2353,9 @@ function tPoolHTML(){
   h+='<div class="tnote" style="margin:0 2px 8px">Swipe left and right through the rounds. Tap a match to enter the score. <b>'+done+' / 28</b> final.</div>';
   h+='<div class="trounds">';
   R.forEach(function(rd,ri){
+    var ms=rd.slice().sort(function(a,b){ return a.court<b.court?-1:a.court>b.court?1:0; });
     h+='<div class="trcol"><div class="tround">Round '+(ri+1)+'</div>';
-    rd.forEach(function(mt){ h+=tPoolCard("p"+mt.t1+"-"+mt.t2,mt.t1,mt.t2,mt.court); });
+    ms.forEach(function(mt){ h+=tPoolCard("p"+mt.t1+"-"+mt.t2,mt.t1,mt.t2,mt.court); });
     h+='</div>';
   });
   h+='</div>';
@@ -2397,7 +2387,7 @@ function renderTourney(){
      '<button class="'+(sub==="pool"?"on":"")+'" data-act="tsub" data-sub="pool">Pool</button>'+
      '<button class="'+(sub==="bracket"?"on":"")+'" data-act="tsub" data-sub="bracket">Bracket</button></div>';
   h+=(sub==="pool"?tPoolHTML():sub==="bracket"?tBracketHTML():tStandingsHTML());
-  document.getElementById("view").innerHTML=h;
+  document.getElementById("view").innerHTML='<div class="tourwrap">'+h+'</div>';
 }
 document.addEventListener("click",function(e){
   var t=e.target.closest("[data-act]"); if(!t) return;
