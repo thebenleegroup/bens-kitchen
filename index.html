@@ -479,8 +479,16 @@ body {
 .pc-row+.pc-row{border-top:1px solid rgba(255,255,255,.06)}
 .pc-seed{width:42px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--mut);background:rgba(0,0,0,.22)}
 .pc-nm{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:7px 11px;font-size:15px;font-weight:600;line-height:1.25;color:#e7edf3}
-.pc-nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-nm span{white-space:normal;overflow-wrap:anywhere}
 .pc-nm.mut{color:var(--mut);font-weight:500}
+.tfinal{display:flex;flex-direction:column;gap:6px}
+.tpl{display:flex;align-items:center;gap:12px;background:#0e1626;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.tpl.g{border-color:rgba(255,206,84,.6);background:linear-gradient(120deg,rgba(184,145,31,.2),#0e1626)}
+.tpl.s{border-color:rgba(200,206,214,.45)}
+.tpl.b{border-color:rgba(169,100,29,.55)}
+.tpl-r{font-family:'Anton',Impact,sans-serif;font-size:20px;color:var(--mut);width:30px;text-align:center;flex:none}
+.tpl-n{flex:1;min-width:0;font-weight:700;font-size:16px;color:#eafcff}
+.tpl-l{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);font-weight:800;flex:none}
 .pc-sc{width:50px;flex:none;display:flex;align-items:center;justify-content:center;font-family:'Anton',Impact,sans-serif;font-size:25px;color:var(--mut)}
 .pc-row.c-teal{background:#15545f}.pc-row.c-teal .pc-seed{background:#0f3d46;color:#bdeef6}.pc-row.c-teal .pc-nm{color:#eafcff;font-weight:700}.pc-row.c-teal .pc-sc{color:#8fe9f6}
 .pc-row.c-gold{background:#b8911f}.pc-row.c-gold .pc-seed{background:#9c7a15;color:#fff6d8}.pc-row.c-gold .pc-nm{color:#1a1403;font-weight:800}.pc-row.c-gold .pc-sc{color:#241a00}
@@ -2310,15 +2318,24 @@ function tBracketBlock(defs,seeds){
     '<div class="tbcol mid"><div class="tbhead">'+esc(defs.fin.label)+'</div>'+tBracketBox(defs.fin,seeds)+'</div></div>'+
     '<div class="tbhead" style="margin:10px 2px 8px">'+esc(defs.thd.label)+'</div><div class="tb3">'+tBracketBox(defs.thd,seeds)+'</div>';
 }
-function tPodiumHTML(){
+function tResultsHTML(){
+  var bdone=["b_cf","b_c3","b_nf","b_n7"].every(function(id){return WCTM[id]&&WCTM[id].st==="final";});
+  if(bdone && tPoolComplete()){
+    var place=[[1,tWinner("b_cf")],[2,tLoser("b_cf")],[3,tWinner("b_c3")],[4,tLoser("b_c3")],[5,tWinner("b_nf")],[6,tLoser("b_nf")],[7,tWinner("b_n7")],[8,tLoser("b_n7")]];
+    var med={1:'&#129351;',2:'&#129352;',3:'&#129353;'}, ord=['1st','2nd','3rd','4th','5th','6th','7th','8th'];
+    var h='<div class="tfinal">';
+    place.forEach(function(p,i){ var pl=p[0], team=p[1], cls=pl===1?'g':pl===2?'s':pl===3?'b':'';
+      h+='<div class="tpl '+cls+'"><span class="tpl-r">'+(med[pl]||pl)+'</span><div class="tpl-n">'+(team?esc(tourTeamName(team)):'&mdash;')+'</div><span class="tpl-l">'+ord[i]+'</span></div>'; });
+    return h+'</div>';
+  }
   var g=tWinner("b_cf"), s=tLoser("b_cf"), b=tWinner("b_c3");
-  if(!g&&!s&&!b) return '<div class="tempty">&#127942; Gold, silver and bronze show here once the championship final and 3rd-place match are done.</div>';
+  if(!g&&!s&&!b) return '<div class="tempty">&#127942; Final placement (1st through 8th) shows here once the bracket is done.</div>';
   var row=function(cls,med,lab,team){ return '<div class="tpod '+cls+'"><span class="tmed">'+med+'</span><div class="tpodn">'+(team?esc(tourTeamName(team)):'<span class="tbd2">TBD</span>')+'</div><span class="tpodl">'+lab+'</span></div>'; };
   return row('g','&#129351;','Champion',g)+row('s','&#129352;','Runner-up',s)+row('b','&#129353;','Third',b);
 }
 function tStandingsHTML(){
   var h='<div class="tzone champ" style="margin:2px 2px 8px">Tournament Results</div>';
-  h+=tPodiumHTML();
+  h+=tResultsHTML();
   h+='<div class="tzone" style="margin:22px 2px 8px">Round Robin Results</div>';
   var S=tourStandings();
   h+='<table class="tst"><thead><tr><th></th><th class="l">Teams</th><th>W</th><th>L</th><th>Pt Diff</th></tr></thead><tbody>';
@@ -2365,11 +2382,9 @@ function tBracketHTML(){
   var seeds=tourSeeds(), complete=tPoolComplete(), locked=!!(WCTM._seeds&&WCTM._seeds.length===TN), h='';
   if(complete && !locked){ var s=tourStandings().map(function(r){return r.team;}); WCTM._seeds=s; _wctmJson=JSON.stringify(WCTM); wctmPut("_seeds",s); seeds=s; locked=true; }
   if(!locked){
-    h+='<div class="tnote" style="margin:0 2px 10px">Seeds lock automatically once all 28 pool matches are final. For now this shows the <b>projected</b> bracket from live standings.</div>';
-    if(ORGANIZER) h+='<button class="tbtn sm" style="margin:0 2px 12px" data-act="tlockseeds">Lock seeds from current standings</button>';
+    h+='<div class="tnote" style="margin:0 2px 12px">Matchups are seeded from the round robin standings. They lock in on their own once all pool games are final. Until then, this is the <b>projected</b> bracket.</div>';
   } else {
-    h+='<div class="tnote" style="margin:0 2px 10px"><span class="vt">Seeds locked.</span></div>';
-    if(ORGANIZER) h+='<button class="tbtn ghost sm" style="margin:0 2px 12px" data-act="tlockseeds">Re-lock from standings</button>';
+    h+='<div class="tnote" style="margin:0 2px 12px"><span class="vt">&#128274; Seeded from the final pool standings.</span>'+(ORGANIZER?' <button class="tbtn ghost sm" style="display:inline-block;width:auto;margin-left:8px;padding:5px 10px" data-act="tlockseeds">Re-seed</button>':'')+'</div>';
   }
   var champ=tWinner("b_cf");
   if(champ) h+='<div class="tchamp-box"><div class="l">&#127942; Champion</div><div class="n">'+esc(tourTeamName(champ))+'</div></div>';
