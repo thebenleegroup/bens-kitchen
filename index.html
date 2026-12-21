@@ -359,6 +359,67 @@ body {
 .wcmatch .wcm-warn{color:#f0c674}
 .wcmg-b{display:flex;gap:8px;margin-top:8px}
 .wcmg-b .wctog{flex:1;text-align:center}
+/* ===== Tournament (Winter Classic live) ===== */
+.tsub{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px;margin:4px 2px 14px}
+.tsub button{flex:1;background:transparent;border:0;color:var(--mut);font-weight:800;font-size:13px;letter-spacing:.5px;padding:9px 6px;border-radius:9px;cursor:pointer;text-transform:uppercase}
+.tsub button.on{background:var(--cyan);color:#06222a}
+.tround{font-size:11px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;font-weight:800;margin:16px 2px 8px;display:flex;align-items:center;gap:8px}
+.tround:after{content:"";flex:1;height:1px;background:var(--line)}
+.tm{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.tm.final{border-color:rgba(69,211,230,.4)}
+.tm.pend{border-color:rgba(240,198,116,.45)}
+.tm-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.tm-crt{font-size:10px;font-weight:800;letter-spacing:.5px;color:#06222a;background:var(--cyan);border-radius:6px;padding:3px 7px;flex:none}
+.tm-st{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.5px;padding:3px 8px;border-radius:999px;text-transform:uppercase}
+.tm-st.open{color:var(--mut);background:var(--panel2);border:1px solid var(--line)}
+.tm-st.pend{color:#f0c674;background:rgba(240,198,116,.12);border:1px solid rgba(240,198,116,.4)}
+.tm-st.final{color:var(--cyan);background:rgba(69,211,230,.12);border:1px solid rgba(69,211,230,.4)}
+.trow{display:flex;align-items:center;gap:10px;padding:5px 0}
+.trow .tnm{flex:1;min-width:0;font-weight:700;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .tnm .tsub2{display:block;font-weight:500;font-size:11px;color:var(--mut)}
+.trow.win .tnm{color:var(--cyan)}
+.tsc{width:50px;height:44px;text-align:center;font-size:20px;font-weight:800;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);flex:none;box-sizing:border-box}
+.tsc:focus{border-color:var(--cyan);outline:none}
+.tscv{width:46px;text-align:center;font-family:'Anton',Impact,sans-serif;font-size:24px;color:var(--ink);flex:none}
+.tscv.win{color:var(--cyan)}
+.tpick{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--ink);font-size:13px;padding:9px 10px;box-sizing:border-box;margin-top:8px}
+.tpick:focus{border-color:var(--cyan);outline:none}
+.tbtn{width:100%;margin-top:9px;background:var(--cyan);color:#06222a;border:0;border-radius:10px;padding:11px;font-size:14px;font-weight:800;cursor:pointer}
+.tbtn:active{opacity:.85}
+.tbtn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.tbtn.sm{padding:8px;font-size:12.5px;margin-top:8px}
+.tnote{font-size:12px;color:var(--mut);margin-top:9px;line-height:1.45}
+.tnote b{color:var(--ink)}
+.tnote .vt{color:var(--cyan);font-weight:800}
+.terr{color:#f0a0a0;font-size:12px;margin-top:7px;min-height:1px}
+.trow2{display:flex;gap:8px;margin-top:8px}
+.trow2>*{flex:1}
+/* standings */
+.tst{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tst th{background:var(--panel2);color:var(--cyan);font-size:10px;letter-spacing:.6px;text-transform:uppercase;text-align:center;padding:9px 6px;font-weight:800}
+.tst th.l,.tst td.l{text-align:left}
+.tst td{padding:10px 6px;border-top:1px solid var(--line);font-size:13px;color:var(--ink);text-align:center}
+.tst td.rk{font-family:'Anton',Impact,sans-serif;font-size:17px;color:var(--mut);width:30px}
+.tst td.tnm{font-weight:700;text-align:left}
+.tst td.tnm small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.tst td.diff{font-weight:800}
+.tst tr.cut td{border-top:2px solid var(--cyan)}
+.tst .pf{color:var(--mut)}
+.tzone{font-size:10px;letter-spacing:1px;color:var(--mut);text-transform:uppercase;font-weight:800;margin:4px 2px -4px}
+.tzone.champ{color:var(--cyan)}
+.tfeed{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-top:8px}
+.tfeed .fr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.tfeed .fr:first-child{border-top:0}
+.tfeed .fr .rd{font-size:10px;font-weight:800;color:var(--cyan);background:rgba(69,211,230,.12);border-radius:5px;padding:2px 6px;flex:none}
+.tfeed .fr .sc{margin-left:auto;font-weight:800}
+/* bracket */
+.tbk{font-size:12px;letter-spacing:1.5px;color:var(--mut);text-transform:uppercase;font-weight:800;margin:18px 2px 8px}
+.tbk.champ{color:var(--cyan)}
+.tseed{font-size:11px;font-weight:800;color:#06222a;background:var(--cyan);border-radius:5px;padding:2px 6px;margin-right:7px;flex:none}
+.tseed.dim{background:var(--panel2);color:var(--mut)}
+.tchamp-box{background:linear-gradient(120deg,#102a33,#15323d);border:1px solid rgba(69,211,230,.45);border-radius:16px;padding:16px;text-align:center;margin:14px 2px}
+.tchamp-box .l{font-size:11px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;font-weight:800}
+.tchamp-box .n{font-family:'Anton',Impact,sans-serif;font-size:clamp(24px,7vw,36px);color:#eafcff;margin-top:6px;line-height:1}
 </style>
 </head>
 <body>
@@ -377,6 +438,7 @@ body {
   <button class="tab" data-act="tab" data-tab="past">Past Games</button>
   <button class="tab" data-act="tab" data-tab="photos">Photos</button>
   <button class="tab wctab" data-act="tab" data-tab="winterclassic">&#10052; Winter Classic</button>
+  <button class="tab wctab" data-act="tab" data-tab="tourney">&#127942; Tournament</button>
 </nav>
 <div id="wcpromo"></div>
 <div id="wtpromo"></div>
@@ -1781,7 +1843,7 @@ function render(){
   rebuildActive();
   document.querySelectorAll(".tab").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab")===tab); });
   renderWCPromo(); renderWTPromo();
-  if(tab==="wt") renderWT(); else if(tab==="winterclassic") renderWC(); else if(tab==="standings") renderStandings(); else if(tab==="games") renderGames(); else if(tab==="season") renderSeason(); else if(tab==="past") renderPast(); else if(tab==="photos") renderPhotos(); else renderSchedule();
+  if(tab==="wt") renderWT(); else if(tab==="winterclassic") renderWC(); else if(tab==="tourney") renderTourney(); else if(tab==="standings") renderStandings(); else if(tab==="games") renderGames(); else if(tab==="season") renderSeason(); else if(tab==="past") renderPast(); else if(tab==="photos") renderPhotos(); else renderSchedule();
   if(tab!=="schedule") stopHero();
 }
 function onScore(id,a,b){
@@ -2013,6 +2075,203 @@ function wcTogglePaid(id){ var r=TREG[id]; if(!r) return; r.paid=!r.paid; _tregJ
 function wcSetTeam(id,val){ var r=TREG[id]; if(!r) return; r.team=parseInt(val,10)||0; _tregJson=JSON.stringify(TREG); tregPatch(id,{team:r.team}); wcSyncSheet(id); if(tab==="winterclassic") renderWC(); }
 function wcSetRank(id,val){ var r=TREG[id]; if(!r) return; r.rank=(val||"").trim(); _tregJson=JSON.stringify(TREG); tregPatch(id,{rank:r.rank}); wcSyncSheet(id); if(tab==="winterclassic") renderWC(); }
 function wcDelReg(id){ if(!TREG[id]) return; if(!confirm("Remove this registration?")) return; wcSyncSheet(id,{deleted:true}); delete TREG[id]; _tregJson=JSON.stringify(TREG); tregDel(id); if(tab==="winterclassic") renderWC(); }
+
+/* ================= Winter Classic Tournament (live scoring) ================= */
+var WCTM={}, _wctmJson="", tourSub="standings", TN=8;
+function loadWCTM(cb){ dbGetKey("wctm").then(function(r){ WCTM=r||{}; _wctmJson=JSON.stringify(WCTM); if(cb)cb(); }); }
+function wctmPut(id,o){ if(!DB) return Promise.resolve(false); return fetch(DB+"/wctm/"+id+".json",{method:"PUT",body:JSON.stringify(o)}).then(function(r){return r.ok;}).catch(function(){return false;}); }
+function eid(s){ return String(s).replace(/[^A-Za-z0-9]/g,"_"); }
+// 8-team round robin, 7 rounds x 4 matches, courts 1A-1D rotated per round
+function tourSchedule(){
+  var n=TN, arr=[]; for(var i=1;i<=n;i++) arr.push(i);
+  var courts=["1A","1B","1C","1D"], rounds=[];
+  for(var r=0;r<n-1;r++){
+    var matches=[];
+    for(var i=0;i<n/2;i++){ var a=arr[i], b=arr[n-1-i]; matches.push({t1:Math.min(a,b),t2:Math.max(a,b),court:courts[(i+r)%4]}); }
+    rounds.push(matches);
+    var fixed=arr[0], rest=arr.slice(1); rest.unshift(rest.pop()); arr=[fixed].concat(rest);
+  }
+  return rounds;
+}
+function tRoundOf(a,b){ var R=tourSchedule(); for(var i=0;i<R.length;i++){ for(var j=0;j<R[i].length;j++){ var m=R[i][j]; if((m.t1===a&&m.t2===b)||(m.t1===b&&m.t2===a)) return "R"+(i+1); } } return ""; }
+function tourTeamPlayers(n){
+  var m=wcTeamsMap()[n]||[];
+  return m.slice().sort(function(a,b){return (parseInt(a.slot,10)||9)-(parseInt(b.slot,10)||9)||(a.ts||0)-(b.ts||0);})
+    .map(function(r){ return {name:(((r.first||"")+" "+(r.last||"")).trim())||"Player"}; });
+}
+function tourTeamName(n){ return "Team "+n; }
+function tourTeamSub(n){ var p=tourTeamPlayers(n); return p.length?p.map(function(x){return x.name;}).join(" / "):""; }
+function tPlayerOpts(teams){
+  var o='<option value="">Who&#39;s entering?</option>';
+  teams.forEach(function(n){
+    var ps=tourTeamPlayers(n); if(!ps.length) ps=[{name:"Team "+n+" player 1"},{name:"Team "+n+" player 2"}];
+    ps.forEach(function(p){ o+='<option value="'+n+'|'+esc(p.name)+'">'+esc(p.name)+' &middot; Team '+n+'</option>'; });
+  });
+  return o;
+}
+function tNameHTML(n,seed){
+  return '<div class="tnm">'+(seed?'<span class="tseed">#'+seed+'</span>':'')+esc(tourTeamName(n))+
+    (tourTeamSub(n)?'<span class="tsub2">'+esc(tourTeamSub(n))+'</span>':'')+'</div>';
+}
+function tMatchCard(id,t1,t2,opts){
+  opts=opts||{}; var m=WCTM[id]||null; var st=(m&&m.st)||"open"; var e=eid(id);
+  var top='<div class="tm-top">'+(opts.court?'<span class="tm-crt">'+esc(opts.court)+'</span>':'')+
+    (opts.label?'<span class="tm-crt" style="background:var(--panel2);color:var(--cyan)">'+esc(opts.label)+'</span>':'')+
+    '<span class="tm-st '+st+'">'+(st==="final"?"Final":st==="pend"?"Needs OK":"Open")+'</span></div>';
+  var cls="tm"+(st==="final"?" final":st==="pend"?" pend":"");
+  if(st==="open"){
+    var va=(m&&m.s1!=null)?m.s1:"", vb=(m&&m.s2!=null)?m.s2:"";
+    var body=
+      '<div class="trow">'+tNameHTML(t1,opts.seedA)+'<input class="tsc" id="tsc_'+e+'_a" inputmode="numeric" maxlength="2" value="'+va+'"></div>'+
+      '<div class="trow">'+tNameHTML(t2,opts.seedB)+'<input class="tsc" id="tsc_'+e+'_b" inputmode="numeric" maxlength="2" value="'+vb+'"></div>'+
+      '<select class="tpick" id="tsel_'+e+'">'+tPlayerOpts([t1,t2])+'</select>'+
+      '<button class="tbtn" data-act="tsubmit" data-m="'+esc(id)+'" data-t1="'+t1+'" data-t2="'+t2+'">Submit score</button>'+
+      '<div class="terr" id="terr_'+e+'"></div>';
+    return '<div class="'+cls+'">'+top+body+'</div>';
+  }
+  var win1=m.s1>m.s2, win2=m.s2>m.s1;
+  var body='<div class="trow'+(win1?' win':'')+'">'+tNameHTML(t1,opts.seedA)+'<div class="tscv'+(win1?' win':'')+'">'+m.s1+'</div></div>'+
+           '<div class="trow'+(win2?' win':'')+'">'+tNameHTML(t2,opts.seedB)+'<div class="tscv'+(win2?' win':'')+'">'+m.s2+'</div></div>';
+  if(st==="pend"){
+    var other=(m.sbt===t1)?t2:t1;
+    body+='<div class="tnote">Submitted by <b>'+esc(m.sb||"")+'</b> (Team '+m.sbt+'). Waiting on <span class="vt">'+esc(tourTeamName(other))+'</span> to confirm.</div>';
+    body+='<select class="tpick" id="tval_'+e+'">'+tPlayerOpts([other])+'</select>';
+    body+='<div class="trow2"><button class="tbtn" data-act="tconfirm" data-m="'+esc(id)+'">Confirm '+m.s1+'&#8211;'+m.s2+'</button>'+
+          '<button class="tbtn ghost" data-act="treopen" data-m="'+esc(id)+'">Wrong? Redo</button></div>';
+    body+='<div class="terr" id="terr_'+e+'"></div>';
+  } else {
+    body+='<div class="tnote"><span class="vt">&#10003; Final.</span> By <b>'+esc(m.sb||"")+'</b>, confirmed by <b>'+esc(m.vb||"")+'</b>.</div>';
+    if(ORGANIZER) body+='<button class="tbtn ghost sm" data-act="treopen" data-m="'+esc(id)+'">Reopen (organizer)</button>';
+  }
+  return '<div class="'+cls+'">'+top+body+'</div>';
+}
+function tSubmit(id,t1,t2){
+  var e=eid(id);
+  var ea=document.getElementById("tsc_"+e+"_a"), eb=document.getElementById("tsc_"+e+"_b"), es=document.getElementById("tsel_"+e), err=document.getElementById("terr_"+e);
+  var a=parseInt((ea&&ea.value)||"",10), b=parseInt((eb&&eb.value)||"",10), who=(es&&es.value)||"";
+  if(isNaN(a)||isNaN(b)||a<0||b<0){ if(err)err.textContent="Enter both scores."; return; }
+  if(a===b){ if(err)err.textContent="No ties, play it out."; return; }
+  if(!who){ if(err)err.textContent="Pick who's submitting the score."; return; }
+  var p=who.split("|"), sbt=parseInt(p[0],10), sb=p[1]||"";
+  var o={t1:t1,t2:t2,s1:a,s2:b,st:"pend",sb:sb,sbt:sbt,ts:Date.now()};
+  WCTM[id]=o; _wctmJson=JSON.stringify(WCTM); wctmPut(id,o); renderTourney();
+}
+function tConfirm(id){
+  var e=eid(id), m=WCTM[id]; if(!m) return;
+  var ev=document.getElementById("tval_"+e), err=document.getElementById("terr_"+e);
+  var who=(ev&&ev.value)||"";
+  if(!who){ if(err)err.textContent="Pick who's confirming."; return; }
+  var p=who.split("|"), vbt=parseInt(p[0],10), vb=p[1]||"";
+  if(vbt===m.sbt){ if(err)err.textContent="Confirmer must be on the other team."; return; }
+  m.vb=vb; m.vbt=vbt; m.st="final"; m.ts=Date.now();
+  WCTM[id]=m; _wctmJson=JSON.stringify(WCTM); wctmPut(id,m); renderTourney();
+}
+function tReopen(id){
+  var m=WCTM[id]; if(!m) return;
+  if(m.st==="final" && !ORGANIZER){ alert("Ask an organizer to change a confirmed score."); return; }
+  if(!confirm("Re-open this match to fix the score?")) return;
+  m.st="open"; delete m.sb; delete m.sbt; delete m.vb; delete m.vbt;
+  WCTM[id]=m; _wctmJson=JSON.stringify(WCTM); wctmPut(id,m); renderTourney();
+}
+function tourStandings(){
+  var T={}; for(var i=1;i<=TN;i++) T[i]={team:i,w:0,l:0,pf:0,pa:0,diff:0};
+  var h2h={};
+  for(var id in WCTM){ if(id.charAt(0)!=="p") continue; var m=WCTM[id]; if(!m||m.st!=="final") continue;
+    var a=m.t1,b=m.t2,sa=m.s1,sb=m.s2; if(!T[a]||!T[b]) continue;
+    T[a].pf+=sa;T[a].pa+=sb;T[b].pf+=sb;T[b].pa+=sa;
+    var aw=sa>sb; if(aw){T[a].w++;T[b].l++;} else {T[b].w++;T[a].l++;}
+    (h2h[a]=h2h[a]||{})[b]=aw?a:b; (h2h[b]=h2h[b]||{})[a]=aw?a:b;
+  }
+  var arr=[]; for(var k in T){ T[k].diff=T[k].pf-T[k].pa; arr.push(T[k]); }
+  arr.sort(function(x,y){
+    if(y.w!==x.w) return y.w-x.w;
+    if(x.l!==y.l) return x.l-y.l;
+    if(y.diff!==x.diff) return y.diff-x.diff;
+    var h=(h2h[x.team]&&h2h[x.team][y.team]); if(h) return h===x.team?-1:1;
+    return x.team-y.team;
+  });
+  return arr;
+}
+function tPoolComplete(){ var c=0; for(var id in WCTM){ if(id.charAt(0)==="p"&&WCTM[id]&&WCTM[id].st==="final") c++; } return c>=28; }
+function tourSeeds(){ if(WCTM._seeds && WCTM._seeds.length===TN) return WCTM._seeds.slice(); return tourStandings().map(function(r){return r.team;}); }
+function tLockSeeds(){ if(!ORGANIZER){ alert("Organizer only."); return; } var s=tourStandings().map(function(r){return r.team;}); WCTM._seeds=s; _wctmJson=JSON.stringify(WCTM); wctmPut("_seeds",s); renderTourney(); }
+function tWinner(id){ var m=WCTM[id]; if(!m||m.st!=="final"||!m.t1) return null; return m.s1>m.s2?m.t1:m.t2; }
+function tLoser(id){ var m=WCTM[id]; if(!m||m.st!=="final"||!m.t1) return null; return m.s1>m.s2?m.t2:m.t1; }
+function tResolve(side,seeds){ if(side.seed) return seeds[side.seed-1]||null; if(side.win) return tWinner(side.win); if(side.lose) return tLoser(side.lose); return null; }
+function tSideLabel(side){ if(side.seed) return "Seed "+side.seed; if(side.win) return "Winner of "+({b_csf1:"SF1",b_csf2:"SF2",b_nsf1:"cons SF1",b_nsf2:"cons SF2"})[side.win]; if(side.lose) return "Loser of "+({b_csf1:"SF1",b_csf2:"SF2",b_nsf1:"cons SF1",b_nsf2:"cons SF2"})[side.lose]; return "TBD"; }
+function tBracketGroup(defs,seeds){
+  var h='';
+  defs.forEach(function(d){
+    var t1=tResolve(d.a,seeds), t2=tResolve(d.b,seeds), seedA=d.a.seed||null, seedB=d.b.seed||null;
+    if(!t1||!t2){
+      h+='<div class="tm"><div class="tm-top"><span class="tm-crt" style="background:var(--panel2);color:var(--cyan)">'+d.label+'</span><span class="tm-st open">TBD</span></div>'+
+         '<div class="trow"><div class="tnm">'+(t1?esc(tourTeamName(t1)):esc(tSideLabel(d.a)))+'</div></div>'+
+         '<div class="trow"><div class="tnm">'+(t2?esc(tourTeamName(t2)):esc(tSideLabel(d.b)))+'</div></div>'+
+         '<div class="tnote">Waiting on earlier results.</div></div>';
+    } else { h+=tMatchCard(d.id,t1,t2,{label:d.label,seedA:seedA,seedB:seedB}); }
+  });
+  return h;
+}
+function tStandingsHTML(){
+  var S=tourStandings(), h='';
+  h+='<table class="tst"><thead><tr><th></th><th class="l">Team</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Diff</th></tr></thead><tbody>';
+  S.forEach(function(r,i){
+    var cut=(i===4)?' cut':'', diff=(r.diff>0?'+':'')+r.diff;
+    h+='<tr class="'+cut+'"><td class="rk">'+(i+1)+'</td>'+
+       '<td class="tnm">'+esc(tourTeamName(r.team))+(tourTeamSub(r.team)?'<small>'+esc(tourTeamSub(r.team))+'</small>':'')+'</td>'+
+       '<td>'+r.w+'</td><td>'+r.l+'</td><td class="pf">'+r.pf+'</td><td class="pf">'+r.pa+'</td><td class="diff">'+diff+'</td></tr>';
+  });
+  h+='</tbody></table>';
+  h+='<div class="tnote" style="margin-top:8px">Sorted by wins, then losses, then point differential, then head to head. <span class="vt">Top 4</span> make the championship bracket; 5 to 8 play consolation.</div>';
+  var fin=[]; for(var id in WCTM){ if(id.charAt(0)!=="p")continue; var m=WCTM[id]; if(m&&m.st==="final") fin.push(m); }
+  fin.sort(function(a,b){return (b.ts||0)-(a.ts||0);});
+  if(fin.length){
+    h+='<div class="wcsec" style="margin-top:18px">Latest Results</div><div class="tfeed">';
+    fin.slice(0,10).forEach(function(m){
+      h+='<div class="fr"><span class="rd">'+tRoundOf(m.t1,m.t2)+'</span><span>'+esc(tourTeamName(m.t1))+' <b>'+m.s1+'</b> &#8211; <b>'+m.s2+'</b> '+esc(tourTeamName(m.t2))+'</span></div>';
+    });
+    h+='</div>';
+  }
+  return h;
+}
+function tPoolHTML(){
+  var R=tourSchedule(), h='', done=0;
+  for(var id in WCTM){ if(id.charAt(0)==="p"&&WCTM[id]&&WCTM[id].st==="final") done++; }
+  h+='<div class="tnote" style="margin:0 2px 6px">Round robin, every team plays all 7 others. <b>'+done+' / 28</b> matches final. Anyone can enter a score; a player on the other team confirms it.</div>';
+  R.forEach(function(rd,ri){
+    h+='<div class="tround">Round '+(ri+1)+'</div>';
+    rd.forEach(function(mt){ h+=tMatchCard("p"+mt.t1+"-"+mt.t2,mt.t1,mt.t2,{court:mt.court}); });
+  });
+  return h;
+}
+function tBracketHTML(){
+  var seeds=tourSeeds(), complete=tPoolComplete(), locked=!!(WCTM._seeds&&WCTM._seeds.length===TN), h='';
+  if(complete && !locked){ var s=tourStandings().map(function(r){return r.team;}); WCTM._seeds=s; _wctmJson=JSON.stringify(WCTM); wctmPut("_seeds",s); seeds=s; locked=true; }
+  if(!locked){
+    h+='<div class="tnote" style="margin:0 2px 10px">Seeds lock automatically once all 28 pool matches are final. For now this shows the <b>projected</b> bracket from live standings.</div>';
+    if(ORGANIZER) h+='<button class="tbtn sm" style="margin:0 2px 12px" data-act="tlockseeds">Lock seeds from current standings</button>';
+  } else {
+    h+='<div class="tnote" style="margin:0 2px 10px"><span class="vt">Seeds locked.</span></div>';
+    if(ORGANIZER) h+='<button class="tbtn ghost sm" style="margin:0 2px 12px" data-act="tlockseeds">Re-lock from standings</button>';
+  }
+  var champ=tWinner("b_cf");
+  if(champ) h+='<div class="tchamp-box"><div class="l">&#127942; Champion</div><div class="n">'+esc(tourTeamName(champ))+'</div>'+(tourTeamSub(champ)?'<div class="d" style="margin-top:6px">'+esc(tourTeamSub(champ))+'</div>':'')+'</div>';
+  var champDefs=[{id:"b_csf1",a:{seed:1},b:{seed:4},label:"Semifinal"},{id:"b_csf2",a:{seed:2},b:{seed:3},label:"Semifinal"},{id:"b_cf",a:{win:"b_csf1"},b:{win:"b_csf2"},label:"Final"},{id:"b_c3",a:{lose:"b_csf1"},b:{lose:"b_csf2"},label:"3rd place"}];
+  var consDefs=[{id:"b_nsf1",a:{seed:5},b:{seed:8},label:"Semifinal"},{id:"b_nsf2",a:{seed:6},b:{seed:7},label:"Semifinal"},{id:"b_nf",a:{win:"b_nsf1"},b:{win:"b_nsf2"},label:"5th place"},{id:"b_n7",a:{lose:"b_nsf1"},b:{lose:"b_nsf2"},label:"7th place"}];
+  h+='<div class="tbk champ">&#127942; Championship bracket &middot; seeds 1-4</div>'+tBracketGroup(champDefs,seeds);
+  h+='<div class="tbk">Consolation bracket &middot; seeds 5-8</div>'+tBracketGroup(consDefs,seeds);
+  return h;
+}
+function renderTourney(){
+  var sub=tourSub;
+  var h='<div class="wchero" style="padding:16px 14px;margin-bottom:10px"><div class="t" style="font-size:clamp(26px,7vw,38px)">WINTER CLASSIC</div><div class="d">LIVE SCORING &middot; 8 TEAMS &middot; 4 COURTS</div></div>';
+  h+='<div class="tsub">'+
+     '<button class="'+(sub==="standings"?"on":"")+'" data-act="tsub" data-sub="standings">Standings</button>'+
+     '<button class="'+(sub==="pool"?"on":"")+'" data-act="tsub" data-sub="pool">Pool</button>'+
+     '<button class="'+(sub==="bracket"?"on":"")+'" data-act="tsub" data-sub="bracket">Bracket</button></div>';
+  h+=(sub==="pool"?tPoolHTML():sub==="bracket"?tBracketHTML():tStandingsHTML());
+  document.getElementById("view").innerHTML=h;
+}
 document.addEventListener("click",function(e){
   var t=e.target.closest("[data-act]"); if(!t) return;
   var act=t.getAttribute("data-act");
@@ -2022,8 +2281,14 @@ document.addEventListener("click",function(e){
     if(tab==="season"||tab==="past"){ loadSeasonHistory(function(){ if(tab==="season") renderSeason(); else if(tab==="past") renderPast(); }); }
     if(tab==="schedule"){ loadSignups(function(){ if(tab==="schedule") renderSchedule(); }); }
     if(tab==="winterclassic"){ loadTReg(function(){ if(tab==="winterclassic") renderWC(); }); }
+    if(tab==="tourney"){ loadTReg(function(){ loadWCTM(function(){ if(tab==="tourney") renderTourney(); }); }); }
     if(tab==="wt"){ loadWT(function(){ if(tab==="wt") renderWT(); }); }
   }
+  else if(act==="tsub"){ tourSub=t.getAttribute("data-sub"); renderTourney(); }
+  else if(act==="tsubmit"){ tSubmit(t.getAttribute("data-m"), parseInt(t.getAttribute("data-t1"),10), parseInt(t.getAttribute("data-t2"),10)); }
+  else if(act==="tconfirm"){ tConfirm(t.getAttribute("data-m")); }
+  else if(act==="treopen"){ tReopen(t.getAttribute("data-m")); }
+  else if(act==="tlockseeds"){ tLockSeeds(); }
   else if(act==="wtRegister"){ wtRegister(); }
   else if(act==="wtTogglePaid"){ if(ORGANIZER) wtTogglePaid(t.getAttribute("data-id")); }
   else if(act==="wtDelReg"){ if(ORGANIZER) wtDelReg(t.getAttribute("data-id")); }
@@ -2140,6 +2405,10 @@ function poll(){
   });
   if(tab==="winterclassic" && !WC_THANKS){ dbGetKey("treg").then(function(r){ var j=JSON.stringify(r||{}); if(j===_tregJson) return; TREG=r||{}; _tregJson=j; if(tab==="winterclassic" && !WC_THANKS) renderWC(); }); }
   if(tab==="wt" && !WT_THANKS){ dbGetKey("wtreg").then(function(r){ var j=JSON.stringify(r||{}); if(j===_wtregJson) return; WTREG=r||{}; _wtregJson=j; if(tab==="wt" && !WT_THANKS) renderWT(); }); }
+  if(tab==="tourney"){
+    dbGetKey("wctm").then(function(r){ var j=JSON.stringify(r||{}); if(j!==_wctmJson){ WCTM=r||{}; _wctmJson=j; if(tab==="tourney") renderTourney(); } });
+    dbGetKey("treg").then(function(r){ var j=JSON.stringify(r||{}); if(j!==_tregJson){ TREG=r||{}; _tregJson=j; if(tab==="tourney") renderTourney(); } });
+  }
   if(tab==="schedule"||tab==="standings"||tab==="games"){
     dbGetKey("signups").then(function(s){ var j=JSON.stringify(s||{}); if(j===_signupsJson) return; SIGNUPS=s||{}; _signupsJson=j;
       if(tab==="schedule") renderSchedule();
@@ -2151,8 +2420,10 @@ setLive();
 (function(){ var b=document.getElementById("orgBtn"); if(b) b.textContent=ORGANIZER?"Organizer ✓":"Organizer"; })();
 try{ if(/\/(winterclassic|register|wc)\/?$/i.test(location.pathname) || _p.has("wc") || _p.get("tab")==="winterclassic"){ tab="winterclassic"; } }catch(e){}
 try{ if(/\/(tuesday|westwood-tuesday|wt)\/?$/i.test(location.pathname) || _p.has("wt") || _p.get("tab")==="wt"){ tab="wt"; } }catch(e){}
-loadTReg(function(){ if(tab==="winterclassic") renderWC(); });
+try{ if(/\/(live|tournament|scores)\/?$/i.test(location.pathname) || _p.has("live") || _p.get("tab")==="tourney"){ tab="tourney"; } }catch(e){}
+loadTReg(function(){ if(tab==="winterclassic") renderWC(); else if(tab==="tourney") renderTourney(); });
 loadWT(function(){ if(tab==="wt") renderWT(); });
+loadWCTM(function(){ if(tab==="tourney") renderTourney(); });
 loadSeasonHistory(function(){ render(); }); // re-render once history is in so activeDay can skip uploaded nights
 loadSignups(function(){ if(tab==="schedule") renderSchedule(); });
 loadDays(function(){ render(); });

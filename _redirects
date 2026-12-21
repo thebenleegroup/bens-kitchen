@@ -4,3 +4,6 @@
 /tuesday         /tuesday.html   200
 /westwood-tuesday /tuesday.html  200
 /wt              /tuesday.html   200
+/live            /index.html     200
+/tournament      /index.html     200
+/scores          /index.html     200
