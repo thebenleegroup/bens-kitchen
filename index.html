@@ -2122,26 +2122,18 @@ var WCTM={}, _wctmJson="", tourSub="standings", TN=8;
 function loadWCTM(cb){ dbGetKey("wctm").then(function(r){ WCTM=r||{}; _wctmJson=JSON.stringify(WCTM); if(cb)cb(); }); }
 function wctmPut(id,o){ if(!DB) return Promise.resolve(false); return fetch(DB+"/wctm/"+id+".json",{method:"PUT",body:JSON.stringify(o)}).then(function(r){return r.ok;}).catch(function(){return false;}); }
 function eid(s){ return String(s).replace(/[^A-Za-z0-9]/g,"_"); }
-// 8-team round robin, 7 rounds x 4 matches. Courts 1A-1D assigned greedily so
-// every team rotates across all four courts as evenly as possible.
-function tPerms4(){ var a=[0,1,2,3],out=[]; (function go(arr,acc){ if(!arr.length){out.push(acc);return;} for(var i=0;i<arr.length;i++){ go(arr.slice(0,i).concat(arr.slice(i+1)),acc.concat(arr[i])); } })(a,[]); return out; }
+// 8-team round robin, 7 rounds x 4 matches. Fixed, balanced court assignment:
+// every pairing plays once, every team rotates across all four courts (1A-1D).
 function tourSchedule(){
-  var n=TN, arr=[]; for(var i=1;i<=n;i++) arr.push(i);
-  var courts=["1A","1B","1C","1D"], raw=[];
-  for(var r=0;r<n-1;r++){
-    var matches=[];
-    for(var i=0;i<n/2;i++){ var a=arr[i], b=arr[n-1-i]; matches.push({t1:Math.min(a,b),t2:Math.max(a,b)}); }
-    raw.push(matches);
-    var fixed=arr[0], rest=arr.slice(1); rest.unshift(rest.pop()); arr=[fixed].concat(rest);
-  }
-  var cnt={}; for(var t=1;t<=n;t++) cnt[t]={"1A":0,"1B":0,"1C":0,"1D":0};
-  var P=tPerms4();
-  raw.forEach(function(ms){
-    var best=null,bs=1e9;
-    P.forEach(function(p){ var s=0; for(var k=0;k<4;k++){ var m=ms[k],c=courts[p[k]]; s+=cnt[m.t1][c]*cnt[m.t1][c]+cnt[m.t2][c]*cnt[m.t2][c]; } if(s<bs){bs=s;best=p;} });
-    for(var k=0;k<4;k++){ var m=ms[k],c=courts[best[k]]; m.court=c; cnt[m.t1][c]++; cnt[m.t2][c]++; }
-  });
-  return raw;
+  return [
+   [{t1:1,t2:8,court:"1A"},{t1:2,t2:7,court:"1B"},{t1:3,t2:6,court:"1C"},{t1:4,t2:5,court:"1D"}],
+   [{t1:1,t2:7,court:"1C"},{t1:6,t2:8,court:"1D"},{t1:2,t2:5,court:"1A"},{t1:3,t2:4,court:"1B"}],
+   [{t1:1,t2:6,court:"1B"},{t1:5,t2:7,court:"1A"},{t1:4,t2:8,court:"1C"},{t1:2,t2:3,court:"1D"}],
+   [{t1:1,t2:5,court:"1B"},{t1:4,t2:6,court:"1A"},{t1:3,t2:7,court:"1D"},{t1:2,t2:8,court:"1C"}],
+   [{t1:1,t2:4,court:"1D"},{t1:3,t2:5,court:"1C"},{t1:2,t2:6,court:"1A"},{t1:7,t2:8,court:"1B"}],
+   [{t1:1,t2:3,court:"1A"},{t1:2,t2:4,court:"1B"},{t1:5,t2:8,court:"1D"},{t1:6,t2:7,court:"1C"}],
+   [{t1:1,t2:2,court:"1C"},{t1:3,t2:8,court:"1A"},{t1:4,t2:7,court:"1D"},{t1:5,t2:6,court:"1B"}]
+  ];
 }
 function tRoundOf(a,b){ var R=tourSchedule(); for(var i=0;i<R.length;i++){ for(var j=0;j<R[i].length;j++){ var m=R[i][j]; if((m.t1===a&&m.t2===b)||(m.t1===b&&m.t2===a)) return "R"+(i+1); } } return ""; }
 function tourTeamPlayers(n){
