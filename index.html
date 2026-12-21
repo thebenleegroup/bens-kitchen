@@ -461,6 +461,26 @@ body {
 .tbpick:focus{border-color:var(--cyan);outline:none}
 .tbnote{font-size:10.5px;color:var(--mut);margin-top:5px;line-height:1.35}
 .tb3{margin-top:4px}
+/* Pool: horizontal round columns (swipe left-right) */
+.trounds{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 12px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.trounds::-webkit-scrollbar{height:6px}.trounds::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.trcol{flex:0 0 auto;width:clamp(230px,80vw,290px);scroll-snap-align:start}
+.trcol .tround{margin:2px 2px 10px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;cursor:pointer}
+.pcard:active{border-color:var(--cyan)}
+.pc-top{display:flex;align-items:center;justify-content:space-between;padding-right:9px}
+.pc-crt{font-size:10px;font-weight:800;color:#06222a;background:var(--cyan);border-radius:0 0 8px 0;padding:3px 11px}
+.pc-st{font-size:9px;font-weight:800;letter-spacing:.5px}
+.pc-st.open{color:var(--mut)}.pc-st.pend{color:#f0c674}.pc-st.final{color:var(--cyan)}
+.pc-team{display:flex;align-items:center;gap:8px;padding:9px 11px}
+.pc-team+.pc-team{border-top:1px solid var(--line)}
+.pc-team.win{background:rgba(69,211,230,.12)}
+.pc-nm{flex:1;min-width:0;font-size:14px;font-weight:700;line-height:1.3;color:var(--ink)}
+.pc-nm span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-team.win .pc-nm{color:#eafcff;font-weight:800}
+.pc-sc{font-family:'Anton',Impact,sans-serif;font-size:24px;color:var(--mut);flex:none;width:30px;text-align:center}
+.pc-team.win .pc-sc{color:var(--cyan)}
+.tmodal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--cyan)}
 </style>
 </head>
 <body>
@@ -2122,6 +2142,22 @@ var WCTM={}, _wctmJson="", tourSub="standings", TN=8;
 function loadWCTM(cb){ dbGetKey("wctm").then(function(r){ WCTM=r||{}; _wctmJson=JSON.stringify(WCTM); if(cb)cb(); }); }
 function wctmPut(id,o){ if(!DB) return Promise.resolve(false); return fetch(DB+"/wctm/"+id+".json",{method:"PUT",body:JSON.stringify(o)}).then(function(r){return r.ok;}).catch(function(){return false;}); }
 function eid(s){ return String(s).replace(/[^A-Za-z0-9]/g,"_"); }
+var tScoreOpen=null, tScoreCtx=null;
+function tOpenScore(id,t1,t2,court){
+  tScoreOpen=id; tScoreCtx={id:id,t1:t1,t2:t2,court:court};
+  var m=WCTM[id]||null, st=(m&&m.st)||"open";
+  var title=st==="final"?"Match result":st==="pend"?"Confirm score":"Enter score";
+  var html='<div class="tmodal-h"><span>'+title+'</span><button class="wcx" data-act="tclose" aria-label="close">&#215;</button></div>'+tMatchCard(id,t1,t2,{court:court});
+  showModal(html);
+}
+function tAfterChange(id){
+  var m=WCTM[id];
+  if(tScoreOpen===id){
+    if(m&&m.st==="final"){ tScoreOpen=null; closeModal(); }
+    else if(tScoreCtx){ tOpenScore(tScoreCtx.id,tScoreCtx.t1,tScoreCtx.t2,tScoreCtx.court); }
+  }
+  if(tab==="tourney") renderTourney();
+}
 // 8-team round robin, 7 rounds x 4 matches. Fixed, balanced court assignment:
 // every pairing plays once, every team rotates across all four courts (1A-1D).
 function tourSchedule(){
@@ -2195,7 +2231,7 @@ function tSubmit(id,t1,t2){
   if(!who){ if(err)err.textContent="Pick who's submitting the score."; return; }
   var p=who.split("|"), sbt=parseInt(p[0],10), sb=p[1]||"";
   var o={t1:t1,t2:t2,s1:a,s2:b,st:"pend",sb:sb,sbt:sbt,ts:Date.now()};
-  WCTM[id]=o; _wctmJson=JSON.stringify(WCTM); wctmPut(id,o); renderTourney();
+  WCTM[id]=o; _wctmJson=JSON.stringify(WCTM); wctmPut(id,o); tAfterChange(id);
 }
 function tConfirm(id){
   var e=eid(id), m=WCTM[id]; if(!m) return;
@@ -2205,14 +2241,14 @@ function tConfirm(id){
   var p=who.split("|"), vbt=parseInt(p[0],10), vb=p[1]||"";
   if(vbt===m.sbt){ if(err)err.textContent="Confirmer must be on the other team."; return; }
   m.vb=vb; m.vbt=vbt; m.st="final"; m.ts=Date.now();
-  WCTM[id]=m; _wctmJson=JSON.stringify(WCTM); wctmPut(id,m); renderTourney();
+  WCTM[id]=m; _wctmJson=JSON.stringify(WCTM); wctmPut(id,m); tAfterChange(id);
 }
 function tReopen(id){
   var m=WCTM[id]; if(!m) return;
   if(m.st==="final" && !ORGANIZER){ alert("Ask an organizer to change a confirmed score."); return; }
   if(!confirm("Re-open this match to fix the score?")) return;
   m.st="open"; delete m.sb; delete m.sbt; delete m.vb; delete m.vbt;
-  WCTM[id]=m; _wctmJson=JSON.stringify(WCTM); wctmPut(id,m); renderTourney();
+  WCTM[id]=m; _wctmJson=JSON.stringify(WCTM); wctmPut(id,m); tAfterChange(id);
 }
 function tourStandings(){
   var T={}; for(var i=1;i<=TN;i++) T[i]={team:i,w:0,l:0,pf:0,pa:0,diff:0};
@@ -2292,11 +2328,11 @@ function tStandingsHTML(){
   h+=tPodiumHTML();
   h+='<div class="tzone" style="margin:22px 2px 8px">Round Robin Results</div>';
   var S=tourStandings();
-  h+='<table class="tst"><thead><tr><th></th><th class="l">Players</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>Diff</th></tr></thead><tbody>';
+  h+='<table class="tst"><thead><tr><th></th><th class="l">Teams</th><th>W</th><th>L</th><th>Pt Diff</th></tr></thead><tbody>';
   S.forEach(function(r,i){
     var cut=(i===4)?' cut':'', diff=(r.diff>0?'+':'')+r.diff;
     h+='<tr class="'+cut+'"><td class="rk">'+(i+1)+'</td><td class="tnm2">'+esc(tourTeamName(r.team))+'</td>'+
-       '<td>'+r.w+'</td><td>'+r.l+'</td><td class="pf">'+r.pf+'</td><td class="pf">'+r.pa+'</td><td class="diff">'+diff+'</td></tr>';
+       '<td>'+r.w+'</td><td>'+r.l+'</td><td class="diff">'+diff+'</td></tr>';
   });
   h+='</tbody></table>';
   h+='<div class="tnote" style="margin-top:8px">Sorted by wins, then losses, then point differential, then head to head. <span class="vt">Top 4</span> make the championship bracket; 5 to 8 play consolation.</div>';
@@ -2309,14 +2345,30 @@ function tStandingsHTML(){
   }
   return h;
 }
+function tPoolCard(id,t1,t2,court){
+  var m=WCTM[id]||null, st=(m&&m.st)||"open";
+  var s1=m?m.s1:null, s2=m?m.s2:null;
+  var w1=(st!=="open"&&s1>s2), w2=(st!=="open"&&s2>s1);
+  var stTag=st==="final"?'<span class="pc-st final">&#10003; FINAL</span>':st==="pend"?'<span class="pc-st pend">NEEDS OK</span>':'<span class="pc-st open">TAP TO SCORE</span>';
+  var team=function(n,sc,win){
+    var ps=tourTeamPlayers(n); if(!ps.length) ps=[{name:"Team "+n}];
+    var nm=ps.map(function(p){return '<span>'+esc(p.name)+'</span>';}).join("");
+    return '<div class="pc-team'+(win?' win':'')+'"><div class="pc-nm">'+nm+'</div><div class="pc-sc">'+(sc==null?'&ndash;':sc)+'</div></div>';
+  };
+  return '<div class="pcard" data-act="topen" data-m="'+esc(id)+'" data-t1="'+t1+'" data-t2="'+t2+'" data-court="'+court+'">'+
+    '<div class="pc-top"><span class="pc-crt">'+court+'</span>'+stTag+'</div>'+team(t1,s1,w1)+team(t2,s2,w2)+'</div>';
+}
 function tPoolHTML(){
   var R=tourSchedule(), h='', done=0;
   for(var id in WCTM){ if(id.charAt(0)==="p"&&WCTM[id]&&WCTM[id].st==="final") done++; }
-  h+='<div class="tnote" style="margin:0 2px 6px">Round robin, every team plays all 7 others. <b>'+done+' / 28</b> matches final. Anyone can enter a score; a player on the other team confirms it.</div>';
+  h+='<div class="tnote" style="margin:0 2px 8px">Swipe left and right through the rounds. Tap a match to enter the score. <b>'+done+' / 28</b> final.</div>';
+  h+='<div class="trounds">';
   R.forEach(function(rd,ri){
-    h+='<div class="tround">Round '+(ri+1)+'</div>';
-    rd.forEach(function(mt){ h+=tMatchCard("p"+mt.t1+"-"+mt.t2,mt.t1,mt.t2,{court:mt.court}); });
+    h+='<div class="trcol"><div class="tround">Round '+(ri+1)+'</div>';
+    rd.forEach(function(mt){ h+=tPoolCard("p"+mt.t1+"-"+mt.t2,mt.t1,mt.t2,mt.court); });
+    h+='</div>';
   });
+  h+='</div>';
   return h;
 }
 function tBracketHTML(){
@@ -2360,6 +2412,8 @@ document.addEventListener("click",function(e){
     if(tab==="wt"){ loadWT(function(){ if(tab==="wt") renderWT(); }); }
   }
   else if(act==="tsub"){ tourSub=t.getAttribute("data-sub"); renderTourney(); }
+  else if(act==="topen"){ tOpenScore(t.getAttribute("data-m"), parseInt(t.getAttribute("data-t1"),10), parseInt(t.getAttribute("data-t2"),10), t.getAttribute("data-court")); }
+  else if(act==="tclose"){ tScoreOpen=null; closeModal(); }
   else if(act==="tsubmit"){ tSubmit(t.getAttribute("data-m"), parseInt(t.getAttribute("data-t1"),10), parseInt(t.getAttribute("data-t2"),10)); }
   else if(act==="tconfirm"){ tConfirm(t.getAttribute("data-m")); }
   else if(act==="treopen"){ tReopen(t.getAttribute("data-m")); }
@@ -2396,7 +2450,7 @@ document.addEventListener("click",function(e){
   else if(act==="a2hsClose"){ try{localStorage.setItem("bk_a2hs","1");}catch(e){} if(tab==="schedule") renderSchedule(); }
   else if(act==="claimVenmo"){ try{ window.open(VENMO_URL,"_blank"); }catch(e){} }
   else if(act==="claimAdd"){ claimAdd(); }
-  else if(act==="claimCancel"){ closeModal(); }
+  else if(act==="claimCancel"){ closeModal(); tScoreOpen=null; }
   else if(act==="orgToggle"){
     if(ORGANIZER){ if(confirm("Lock organizer tools on this device?")){ setOrganizer(false); render(); } }
     else { var code=prompt("Enter organizer code:"); if(code===null){} else if(code.trim()===ORG_CODE){ setOrganizer(true); render(); } else alert("Incorrect code."); }
