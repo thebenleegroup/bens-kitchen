@@ -1,9 +1,9 @@
 /winterclassic   /index.html     200
 /register        /index.html     200
 /wc              /index.html     200
-/tuesday         /tuesday.html   200
-/westwood-tuesday /tuesday.html  200
-/wt              /tuesday.html   200
 /live            /index.html     200
 /tournament      /index.html     200
 /scores          /index.html     200
+/tuesday          /   301
+/westwood-tuesday /   301
+/wt               /   301
